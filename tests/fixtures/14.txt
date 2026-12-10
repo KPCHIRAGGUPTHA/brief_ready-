@@ -1,0 +1,14 @@
+I'm looking for a skilled web developer to create a comprehensive website for my trekking and traveling company, "Hikes of India." The site should not only showcase our thrilling trekking trips but also allow visitors to book and pay for their adventures online.
+
+Key Features:
+- Detailed trekking trip pages, including:
+  - Route, difficulty, itinerary, dates, price, and photos
+  - Packing list, safety details, and reviews
+
+The ideal candidate should have:
+- Proven experience in developing user-friendly booking websites
+- Strong design skills to create an engaging and intuitive interface
+- Knowledge of secure payment integration
+- Ability to provide a mobile-responsive design
+
+Please share your portfolio with relevant projects. Looking forward to your bids!

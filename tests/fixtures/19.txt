@@ -1,0 +1,12 @@
+I’m looking for a developer who can give my bricks-and-mortar shop a clean, professional home on the web. The goal is simple: put my products and essential shop information online so customers can quickly see what I sell and know how to reach me for any help they need. I’m not after a full e-commerce setup right now—just an attractive, lightweight site that presents my catalogue, opening hours, location and contact options in a way that looks great on both mobile and desktop.
+
+Here’s what I have in mind:  
+• A responsive, modern design that matches my brand colours and style.  
+• A product gallery (images, descriptions, basic price tags). No online payments at this stage.  
+• An About / Shop Info section with opening hours and a Google Maps embed.  
+• A contact form that sends enquiries straight to my email.  
+• Basic SEO and social-link integration so people can find and share the site easily.  
+• An admin area (WordPress, Webflow, or a similarly intuitive CMS) so I can update products and text without coding.  
+• Final hand-off that includes all source files, login credentials, and a brief walkthrough.
+
+If you’ve built similar “show-and-tell” shop sites before and can deliver something fast, polished and easy for me to maintain, let’s talk.

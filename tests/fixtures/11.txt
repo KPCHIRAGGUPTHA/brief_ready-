@@ -1,0 +1,3 @@
+I need a new online store built from scratch. The website should provide a smooth, user-friendly shopping experience and be designed to support product browsing, purchasing, and order management.
+
+Please create a responsive, professional store that works well across desktop and mobile devices. I am open to suitable platform and technology recommendations based on the store’s requirements.

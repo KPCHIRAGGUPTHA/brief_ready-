@@ -1,0 +1,5 @@
+I need a new WordPress website similar in style and functionality to Hostiko.
+
+The website should include hosting plans and pricing pages, along with domain search and registration functionality. It should be professional, responsive, and easy for me to manage through WordPress.
+
+Please ensure the final website has a clean hosting-focused design and that the hosting plans, pricing details, and domain search features work properly.

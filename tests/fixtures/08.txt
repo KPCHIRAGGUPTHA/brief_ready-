@@ -1,0 +1,5 @@
+I need a complete website similar to fncsdraft.com, focused on fantasy drafts, player rankings, statistics, projections, and user accounts.
+
+Users should be able to create accounts, join leagues, and participate in live drafts. Live drafts must allow each league member to take turns selecting players in real time. The site should also provide player profiles, rankings, stats, and draft advice to support informed picks.
+
+The finished website should be responsive, easy to navigate, and include the core functionality needed to manage users, leagues, player data, and real-time draft activity.

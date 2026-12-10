@@ -1,0 +1,5 @@
+I need a real estate website like (99 acre) where property owners can submit and publish their own property listings.
+
+The site should include an easy-to-use listing submission form that lets owners enter property details and upload photos themselves. Visitors should be able to browse listings and filter them by Property type, such as house, apartment, Orchard, Plots Etc.
+
+The finished website should be Fast responsive, simple to navigate, and make it easy for both property owners to add listings and visitors to find suitable properties.

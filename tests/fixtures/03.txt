@@ -1,0 +1,23 @@
+I'm looking for an experienced web developer to create a comprehensive classic car classifieds website. 
+
+Key Features:
+- User Registration: Users should be able to create accounts to post their own car listings.
+- Car Listings: Each listing should display:
+  - Basic details: year, make, model, price, and photos.
+  - Full vehicle history, condition, mileage, and restoration details.
+  - Seller contact details, location, and preferred contact method.
+- Communication: Buyers can contact sellers through:
+  - Messaging system on the website.
+  - Contact form with email notifications.
+  - Making offers directly on each car listing.
+
+Ideal Skills and Experience:
+- Proficiency in web development, especially in creating interactive and user-friendly platforms.
+- Experience with database management for handling user accounts and car listings.
+- Strong understanding of UI/UX design to ensure a seamless browsing experience.
+- Good communication skills for regular updates and feedback during the project.
+
+I have purchased MOTORS by StylemixThemes - + Envato + PRO Features - 
+I am UK based and would prefer a UK based Developer 
+
+Please provide examples of similar projects you've completed. Looking forward to your bids!

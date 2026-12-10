@@ -155,7 +155,7 @@ const DECISION_RULES: Record<DecisionId, Rule[]> = {
       status: "stated",
       minHits: 2,
     },
-    { re: /\b(?:pages?|screens?|landing page|homepage|home page)\b/gi, status: "partial" },
+    { re: /\b(?:landing page|one[\s-]page(?:r)?|single[\s-]page)\b/gi, status: "partial" },
   ],
   features: [
     {
@@ -164,7 +164,11 @@ const DECISION_RULES: Record<DecisionId, Rule[]> = {
       minHits: 2,
     },
     {
-      re: /\b(?:feature|features|functionality|functionalities|module|modules)\b/gi,
+      re: /\b(?:feature|features|functionality|functionalities|module|modules|contact form|contact options|order management|product (?:browsing|catalog(?:ue)?|gallery|pages?|specifications)|user accounts?|booking|payments?|donations?|listings?|search)\b/gi,
+      status: "partial",
+    },
+    {
+      re: /\b(?:should|must|needs? to|will)\s+(?:include|allow|provide|support|let|enable|offer)\b/gi,
       status: "partial",
     },
   ],
@@ -225,7 +229,7 @@ const DECISION_RULES: Record<DecisionId, Rule[]> = {
       status: "stated",
     },
     {
-      re: /\b(?:fully (?:functional|working|tested)|working (?:website|site|app)|tested|testing|go[\s-]?live|launch(?:ed)? live|handover|hand over|documentation|source code|deliverables?|ready to launch|bug[\s-]?free)\b/gi,
+      re: /\b(?:fully (?:functional|working|tested)|working (?:website|site|app)|tested|testing|go[\s-]?live|launch(?:ed)? live|handover|hand over|documentation|source code|deliverables?|ready to launch|bug[\s-]?free|(?:finished|completed|final)\s+(?:website|site|app|product|work)|ready\s+(?:to|for)\s+(?:publish|deploy(?:ment)?|launch|use|go live)|works?\s+properly)\b/gi,
       status: "partial",
     },
   ],

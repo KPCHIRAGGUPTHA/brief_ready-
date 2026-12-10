@@ -1,0 +1,6 @@
+I need a Payload CMS website built as an online store for selling digital downloads or access-based products.
+
+The store should include a product catalog with a shopping cart, plus a secure online payments and checkout flow. The final website should make it easy for customers to browse products, add items to their cart, complete payment, and receive access to their purchased digital products.
+
+e.g.
+https://vedickidszone.com

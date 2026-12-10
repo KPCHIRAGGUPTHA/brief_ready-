@@ -1,0 +1,14 @@
+I run a ready-to-wear clothing label and now need a full e-commerce presence that feels as polished as my garments. The storefront has to showcase each item with multiple images, let shoppers pick their exact size and colour, add favourites to a personal wish-list, and glide through a secure checkout that supports major cards and digital wallets. Guests should be encouraged to open an account so their details, favourites and order history stay in one place.
+
+On my side, I want a clean admin dashboard where I can create or edit product listings, upload photos, schedule promotions, generate discount codes, and see snapshot analytics such as daily sales and best-selling items. Order notifications, automated confirmation emails, and easy export of customer data for email marketing are all part of the workflow I’d like to streamline.
+
+I’m flexible on platform—Shopify, WooCommerce, or a custom Laravel / React build are all fine as long as the final site is mobile-first, SEO-friendly, and easy for me to maintain without touching code. Page speed, clear navigation, and accessibility matter just as much as aesthetics, so thoughtful UI/UX is key.
+
+Deliverables  
+• Fully responsive website connected to a live payment gateway  
+• Admin dashboard with product, order, customer and discount management  
+• Wish-list and variant (size & colour) functionality for shoppers  
+• Basic sales analytics and automated transactional emails  
+• Deployment to my hosting plus a short hand-over session and concise documentation
+
+Once the site is live and tested, I’ll need the source files and credentials handed over so I can carry on adding new collections on my own. If questions come up later, occasional follow-up support would be appreciated.

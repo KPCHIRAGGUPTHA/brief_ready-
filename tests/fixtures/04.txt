@@ -1,0 +1,17 @@
+I'm looking to create a sales site for downloadable PDF plans to build various types of trailers. The site should be user-friendly and allow customers to easily find the right plan based on several criteria.
+
+Key Requirements:
+- Several different trailer types (utility, boat, etc.)
+- Downloadable PDF plans upon purchase
+- Customer-friendly navigation to find plans based on:
+  - Trailer size and weight capacity
+  - Trailer purpose (e.g., boat, utility)
+  - Difficulty level and building materials
+
+Ideal Skills and Experience:
+- Web development
+- E-commerce integration
+- User experience (UX) design
+- Familiarity with PDF delivery systems
+
+Looking forward to your bids!

@@ -1,0 +1,5 @@
+I need a WordPress/PHP website for my nonprofit that clearly communicates our mission and makes it easy for visitors to support us.
+
+The homepage should prominently feature a clear donation message and button, with mission-focused content and impact stories supporting the call to action. The site must include a secure one-time donation option and a straightforward donation flow that works well across desktop and mobile devices.
+
+Please build a clean, trustworthy, easy-to-manage WordPress site, using PHP where needed for custom functionality. The completed website should be ready for us to update content and accept donations confidently.

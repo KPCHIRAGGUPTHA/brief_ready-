@@ -1,0 +1,8 @@
+I need a responsive 3-page marketing website for a local coffee roastery, including Home, Services, and Contact pages. The site should be built with simple HTML, CSS, and lightweight JavaScript files, with clean, maintainable source files and clear handoff notes.
+
+The design should feel polished and inviting while loading quickly across desktop and mobile devices. The main goal is to encourage businesses to contact me about wholesale coffee.
+
+Please include an embedded wholesale contact form that collects:
+- Business name and contact details
+
+The completed website should be mobile-friendly, fast-loading, and ready for deployment within 2 weeks.

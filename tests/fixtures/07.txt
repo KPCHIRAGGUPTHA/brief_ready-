@@ -1,0 +1,19 @@
+E-commerce Backend Development for Custom Website
+
+ I'm looking for an experienced backend developer to integrate several functionalities into my custom-made HTML, CSS, and JavaScript website. 
+
+Key Requirements:
+- Create secure login and sign-up systems using email/password and social media (Google/Facebook) authentication.
+- Develop customer account management where users can:
+ - Browse products and add them to a cart
+ - Pay online via Stripe and PayPal and receive order confirmations
+ - View past orders and manage account details
+
+Ideal Skills and Experience:
+- Proficiency in backend technologies (Node.js, Express, etc.)
+- Strong experience with database management (SQL, MongoDB, etc.)
+- Expertise in integrating payment gateways, particularly Stripe and PayPal
+- Knowledge of security protocols to protect user data
+- Previous experience in developing similar e-commerce functionalities
+
+The front end of the website is already complete; only backend development is needed. Please provide samples of relevant previous work.
