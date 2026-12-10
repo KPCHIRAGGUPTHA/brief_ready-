@@ -217,11 +217,11 @@ export default function BriefReadyApp() {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:py-10">
       <header className="mb-6">
-        <p className="text-sm font-semibold tracking-wide text-indigo-700">BriefReady</p>
-        <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
+        <p className="text-sm font-semibold tracking-wide text-indigo-300">BriefReady</p>
+        <h1 className="mt-1 text-2xl font-bold text-white sm:text-3xl">
           Know exactly what your client said, and what they didn&apos;t.
         </h1>
-        <p className="mt-2 max-w-3xl text-slate-600">
+        <p className="mt-2 max-w-3xl text-slate-300">
           Paste one project request. BriefReady separates <strong>Confirmed</strong> requirements (each backed by an
           exact quote, checked in code) from <strong>Unclear</strong> wording and <strong>Missing</strong> decisions,
           then drafts an editable brief, a checklist and questions for the client.
@@ -296,7 +296,7 @@ export default function BriefReadyApp() {
       {review && view && counts && (
         <div>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 ref={resultsRef} tabIndex={-1} className="text-lg font-semibold text-slate-900 outline-none">
+            <h2 ref={resultsRef} tabIndex={-1} className="text-lg font-semibold text-white outline-none">
               Review: {counts.confirmed} confirmed, {counts.unclear} unclear, {counts.missing} missing
             </h2>
             <div className="flex flex-wrap gap-2">
@@ -414,7 +414,7 @@ export default function BriefReadyApp() {
         </div>
       )}
 
-      <footer className="mt-10 border-t border-slate-200 pt-4 text-xs text-slate-500">
+      <footer className="mt-10 border-t border-white/15 pt-4 text-xs text-slate-300">
         BriefReady never sends anything to your client: you copy and send. No accounts, no database.
         {review?.model && <> AI model: {review.model}.</>}
       </footer>

@@ -8,6 +8,11 @@
   color-scheme: light;
 }
 
+/* Text set directly on the dark beams background. */
+header strong {
+  color: var(--color-white);
+}
+
 body {
   font-family: var(--font-sans);
 }

@@ -193,7 +193,7 @@ Environment variables: `GEMINI_API_KEY` (required for AI) and `GEMINI_MODEL` (op
 | Layer | Choice |
 |---|---|
 | Framework | Next.js 16.5 (App Router, Turbopack), React 19.3, TypeScript |
-| Styling | Tailwind CSS 4 |
+| Styling | Tailwind CSS 4, `motion` (background animation), `clsx` + `tailwind-merge` (`cn` helper) |
 | Validation | Zod 4 |
 | AI | Google Gemini `gemini-2.5-flash` (fallbacks `gemini-3.5-flash`, `gemini-3.5-flash-lite`) via `@google/genai` 3.9 (JSON schema output, temperature 0) |
 | Tests | Vitest 5; `tsx` for scripts |
@@ -223,9 +223,10 @@ Environment variables: `GEMINI_API_KEY` (required for AI) and `GEMINI_MODEL` (op
 
 - **AI used to build this:** Claude Code (Anthropic, Claude Opus 5.5) assisted with writing the code, tests and docs, under my direction and review. All work was done inside the Round 2 build window (10–13 Dec 2026); the commit history shows it.
 - **AI used in the product:** Google Gemini through the official `@google/genai` SDK: model `gemini-2.5-flash`, with `gemini-3.5-flash` and `gemini-3.5-flash-lite` as rate-limit fallbacks. Each review shows the model that produced it.
-- **Template:** the project started from the standard `create-next-app` scaffold (Next.js 16.5.1). No other templates or pre-existing code were used.
+- **Template:** the project started from the standard `create-next-app` scaffold (Next.js 16.5.1).
+- **Third-party UI component:** the animated background (`components/ui/beams-background.tsx`) is adapted from the "Beams Background" component on 21st.dev. Changes: it renders the app as children, respects reduced-motion settings, fixes a resize bug, and is fixed to the viewport. It is purely decorative. No other templates or pre-existing code were used.
 - **Data:** the 20 test requests are the client descriptions of public Freelancer.com listings, fetched through Freelancer's public projects API. Only the description text is stored (no owner or bid data); source URLs are in `tests/fixtures/audit.csv`. The three in-app samples were written for this project.
-- **Libraries:** Next.js, React, Tailwind CSS, Zod, @google/genai, Vitest, tsx, ESLint (all open source).
+- **Libraries:** Next.js, React, Tailwind CSS, Zod, @google/genai, motion, clsx, tailwind-merge, Vitest, tsx, ESLint (all open source).
 
 ## Author
 
