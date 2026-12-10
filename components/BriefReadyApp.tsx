@@ -46,6 +46,8 @@ export default function BriefReadyApp() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [resumable, setResumable] = useState<storage.Saved | null>(null);
+  const [undo, setUndo] = useState<Overrides | null>(null);
+  const [elapsed, setElapsed] = useState(0);
   const [active, setActive] = useState<Span | null>(null);
   const [tab, setTab] = useState<TabId>("review");
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -111,6 +113,7 @@ export default function BriefReadyApp() {
     }
     setError(null);
     setNotice(null);
+    setUndo(null);
     if (!force) {
       const saved = storage.load(t);
       // A saved rules-only review is not reused: ask the AI again.
@@ -125,6 +128,9 @@ export default function BriefReadyApp() {
       }
     }
     setLoading(true);
+    setElapsed(0);
+    const started = Date.now();
+    const tick = setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 1000);
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 45_000);
     try {
@@ -155,6 +161,7 @@ export default function BriefReadyApp() {
       );
     } finally {
       clearTimeout(timer);
+      clearInterval(tick);
       setLoading(false);
     }
   }
@@ -164,12 +171,21 @@ export default function BriefReadyApp() {
     setNotice(null);
     setError(null);
     setActive(null);
+    setUndo(null);
   }
 
   function clearSaved() {
+    setUndo(overrides);
     storage.clear(analyzedText);
     dispatch({ type: "reset" });
     setNotice("Saved edits cleared. Labels, brief, checklist and questions are back to the generated version.");
+  }
+
+  function undoClear() {
+    if (!undo) return;
+    dispatch({ type: "load", overrides: undo });
+    setUndo(null);
+    setNotice("Your edits are back.");
   }
 
   function onTabKey(e: KeyboardEvent<HTMLButtonElement>) {
@@ -296,6 +312,20 @@ export default function BriefReadyApp() {
               )}
             </button>
           </div>
+          {loading && (
+            <p className="mt-3 text-sm text-slate-600">
+              <span role="status">
+                Checking wording with rules, then reading the request with the AI and checking every quote.
+              </span>{" "}
+              <span aria-hidden="true">{elapsed} s</span>
+              {elapsed >= 8 && (
+                <span className="block text-xs text-slate-500">
+                  The AI is busy. If it takes longer than 15 s you get a rules-only review, and you can retry the
+                  AI step from there.
+                </span>
+              )}
+            </p>
+          )}
           <div className="mt-4">
             <p className="text-sm font-medium text-slate-800">Or try a sample:</p>
             <div className="mt-2 flex flex-wrap gap-2">
@@ -382,6 +412,11 @@ export default function BriefReadyApp() {
                 <Info className="mt-0.5 shrink-0" />
                 <span>
                   {notice}{" "}
+                  {undo && (
+                    <button type="button" className="btn-link" onClick={undoClear}>
+                      Undo
+                    </button>
+                  )}
                   {notice.startsWith("Restored") && (
                     <button type="button" className="btn-link" onClick={() => analyze(true)} disabled={loading}>
                       {loading ? "Analysing…" : "Re-analyse"}
