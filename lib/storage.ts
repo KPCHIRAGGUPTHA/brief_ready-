@@ -69,3 +69,27 @@ export function clear(text: string): void {
     /* ignore */
   }
 }
+
+/*
+ * "A review is open in this tab": kept in sessionStorage, which survives a
+ * refresh but not a new tab or visit. A refresh reopens the review; a new
+ * visit starts at the input box and offers to continue instead.
+ */
+const OPEN = "briefready:v1:open";
+
+export function markOpen(open: boolean): void {
+  try {
+    if (open) sessionStorage.setItem(OPEN, "1");
+    else sessionStorage.removeItem(OPEN);
+  } catch {
+    /* ignore */
+  }
+}
+
+export function wasOpen(): boolean {
+  try {
+    return sessionStorage.getItem(OPEN) === "1";
+  } catch {
+    return false;
+  }
+}

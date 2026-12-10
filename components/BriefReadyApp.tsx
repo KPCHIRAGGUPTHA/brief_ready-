@@ -45,25 +45,40 @@ export default function BriefReadyApp() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [resumable, setResumable] = useState<storage.Saved | null>(null);
   const [active, setActive] = useState<Span | null>(null);
   const [tab, setTab] = useState<TabId>("review");
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const resultsRef = useRef<HTMLHeadingElement | null>(null);
 
-  // Restore the last review and edits from this browser after a refresh.
-  // localStorage only exists after hydration, so this must run in an effect
-  // (reading it during render would make server and client HTML differ).
+  function openSaved(saved: storage.Saved, message: string) {
+    setText(saved.text);
+    setAnalyzedText(saved.text);
+    setReview(saved.review);
+    dispatch({ type: "load", overrides: { ...emptyOverrides(), ...saved.overrides } });
+    setNotice(message);
+    setResumable(null);
+  }
+
+  // The last review lives in this browser. After a refresh, reopen it; on a new
+  // visit, start at the input box and offer to continue it. localStorage only
+  // exists after hydration, so this must run in an effect (reading it during
+  // render would make server and client HTML differ).
   useEffect(() => {
     const last = storage.loadLast();
-    if (last && ReviewSchema.safeParse(last.review).success) {
+    if (!last || !ReviewSchema.safeParse(last.review).success) return;
+    if (storage.wasOpen()) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync from browser storage
-      setText(last.text);
-      setAnalyzedText(last.text);
-      setReview(last.review);
-      dispatch({ type: "load", overrides: { ...emptyOverrides(), ...last.overrides } });
-      setNotice("Restored your last review and edits from this browser.");
+      openSaved(last, "Restored your review and edits after the refresh.");
+    } else {
+      setResumable(last);
     }
   }, []);
+
+  // Remember (for this tab only) whether a review is on screen.
+  useEffect(() => {
+    storage.markOpen(!!review);
+  }, [review]);
 
   // Persist edits locally (never on a server).
   useEffect(() => {
@@ -98,7 +113,8 @@ export default function BriefReadyApp() {
     setNotice(null);
     if (!force) {
       const saved = storage.load(t);
-      if (saved && ReviewSchema.safeParse(saved.review).success) {
+      // A saved rules-only review is not reused: ask the AI again.
+      if (saved && !saved.review.degraded && ReviewSchema.safeParse(saved.review).success) {
         setAnalyzedText(t);
         setReview(saved.review);
         dispatch({ type: "load", overrides: { ...emptyOverrides(), ...saved.overrides } });
@@ -227,6 +243,25 @@ export default function BriefReadyApp() {
           then drafts an editable brief, a checklist and questions for the client.
         </p>
       </header>
+
+      {!review && resumable && (
+        <p className="banner mb-4 border-indigo-200 bg-indigo-50 text-indigo-900">
+          <Info className="mt-0.5 shrink-0" />
+          <span>
+            You have a saved review in this browser from{" "}
+            {new Date(resumable.savedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}:{" "}
+            <q className="italic">{resumable.text.replace(/\s+/g, " ").slice(0, 70).trim()}
+            {resumable.text.length > 70 ? "…" : ""}</q>{" "}
+            <button
+              type="button"
+              className="btn-link"
+              onClick={() => openSaved(resumable, "Restored your last review and edits from this browser.")}
+            >
+              Continue it
+            </button>
+          </span>
+        </p>
+      )}
 
       {!review && (
         <section aria-labelledby="input-heading" className="card beam p-4 sm:p-6">
