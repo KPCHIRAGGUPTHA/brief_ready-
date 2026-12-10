@@ -6,13 +6,42 @@
 import { GoogleGenAI, ThinkingLevel, type GenerateContentConfig } from "@google/genai";
 import { DECISION_IDS, RawReviewSchema, type RawReview } from "./schema";
 
+/** The model's proposal, plus which model actually produced it (when a fallback answered). */
+export type Extraction = RawReview & { usedModel?: string };
+
 export interface Extractor {
   readonly model: string;
-  extract(text: string, signal?: AbortSignal): Promise<RawReview>;
+  extract(text: string, signal?: AbortSignal): Promise<Extraction>;
 }
 
-/** Pinned default; override with GEMINI_MODEL. Disclosed in the README. */
-export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash";
+/**
+ * Pinned default; override with GEMINI_MODEL. Disclosed in the README.
+ * gemini-2.5-flash is primary because its free-tier quota is large enough for a
+ * public demo; gemini-3.5-flash gave the same worked-example result but allows
+ * only a handful of free requests per minute/day.
+ */
+export const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+
+/**
+ * Tried in order when the model before them is rate-limited or overloaded
+ * (HTTP 429 / 503). Free-tier quotas are per model, so this keeps the AI step
+ * available when one model's per-minute limit is hit.
+ */
+export const FALLBACK_GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
+
+/** Errors worth retrying on a different model: quota/rate limit and overload. */
+export function isRetryableOnOtherModel(e: unknown): boolean {
+  const status = (e as { status?: number })?.status;
+  return status === 429 || status === 503;
+}
+
+/** GEMINI_MODEL may list several ids, comma-separated; the default and fallbacks are appended once. */
+export function modelChain(env?: string): string[] {
+  const listed = (env ?? "").split(",").map((m) => m.trim()).filter(Boolean);
+  const chain = listed.length ? listed : [DEFAULT_GEMINI_MODEL];
+  for (const m of [DEFAULT_GEMINI_MODEL, ...FALLBACK_GEMINI_MODELS]) if (!chain.includes(m)) chain.push(m);
+  return chain;
+}
 
 export const SYSTEM_PROMPT = `You review one project request that a client sent to a freelancer or small studio, and extract only what it explicitly says.
 
@@ -88,14 +117,34 @@ export function wrapRequest(text: string): string {
 
 export class GeminiExtractor implements Extractor {
   readonly model: string;
+  readonly models: string[];
   private client: GoogleGenAI;
 
-  constructor(apiKey: string, model = DEFAULT_GEMINI_MODEL) {
+  constructor(apiKey: string, models: string | string[] = DEFAULT_GEMINI_MODEL) {
     this.client = new GoogleGenAI({ apiKey });
-    this.model = model;
+    this.models = Array.isArray(models) ? models : [models];
+    this.model = this.models[0];
   }
 
-  async extract(text: string, signal?: AbortSignal): Promise<RawReview> {
+  /** Tries each model in turn; moves on only for rate-limit/overload errors. */
+  async extract(text: string, signal?: AbortSignal): Promise<Extraction> {
+    let lastError: unknown;
+    for (const model of this.models) {
+      if (signal?.aborted) break;
+      try {
+        const raw = await this.extractWith(model, text, signal);
+        return { ...raw, usedModel: model };
+      } catch (e) {
+        if (!isRetryableOnOtherModel(e)) throw e;
+        lastError = e;
+        // Model id and status only; never the request text.
+        console.warn(`[llm] ${model} unavailable (${(e as { status?: number }).status}); trying next model`);
+      }
+    }
+    throw lastError ?? new Error("Aborted");
+  }
+
+  private async extractWith(model: string, text: string, signal?: AbortSignal): Promise<RawReview> {
     const config: GenerateContentConfig = {
       systemInstruction: SYSTEM_PROMPT,
       temperature: 0,
@@ -104,12 +153,12 @@ export class GeminiExtractor implements Extractor {
       maxOutputTokens: 8192,
       abortSignal: signal,
       // Extraction needs little reasoning; keep latency well inside the 15 s budget.
-      thinkingConfig: /2\.5/.test(this.model)
+      thinkingConfig: /2\.5/.test(model)
         ? { thinkingBudget: 0 }
         : { thinkingLevel: ThinkingLevel.LOW },
     };
     const res = await this.client.models.generateContent({
-      model: this.model,
+      model,
       contents: wrapRequest(text),
       config,
     });
@@ -123,5 +172,5 @@ export class GeminiExtractor implements Extractor {
 export function getExtractor(): Extractor | null {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return null;
-  return new GeminiExtractor(key, process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL);
+  return new GeminiExtractor(key, modelChain(process.env.GEMINI_MODEL));
 }

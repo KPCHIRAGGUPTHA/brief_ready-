@@ -70,7 +70,7 @@ export async function analyze(
       questions: buildQuestions(decisions, vague),
       summary: raw.summary,
       degraded: false,
-      model: extractor.model,
+      model: raw.usedModel ?? extractor.model,
       verifier: stats,
     };
   } catch (e) {
