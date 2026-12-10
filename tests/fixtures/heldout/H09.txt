@@ -1,0 +1,3 @@
+I need a website developed for selling physical products online. The store should provide a smooth shopping experience, allowing customers to browse products, add items to their cart, and complete secure online payments.
+
+Please build a professional, responsive e-commerce website that works well on desktop and mobile devices, with a clear product catalog and checkout flow.

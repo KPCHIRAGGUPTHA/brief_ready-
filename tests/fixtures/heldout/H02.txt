@@ -1,0 +1,27 @@
+We are looking for a reliable web developer to launch Seeing the Elephant (STE), a health, rehabilitation and human performance website.
+
+The website design, branding, written content, graphics and functional React/TypeScript assessment application are already prepared. This project is primarily about implementation and integration, not development from scratch.
+
+Scope of work:
+Implement a simple, attractive, mobile-responsive website using the existing design and graphic assets.
+
+Integrate the existing 18-KPI assessment application, including the radar chart, personalised recommendations and seven-day starter program. No user registration required.
+
+Enable e-book and workbook sales using an established third-party commerce solution such as Payhip or other.
+
+Create simple enquiry forms for personal consultations, training and workshops.
+Add book launch notifications and a Mentoring Club waiting list.
+Configure hosting, domain, SSL and basic SEO.
+Complete functionality testing and provide source code, ownership and handover instructions.
+Project requirements:
+
+Maximum reuse of existing code and materials.
+Simple architecture and minimal ongoing operating costs.
+No custom backend, membership portal, AI integration or native mobile applications.
+Client ownership of source code and service accounts.
+30-day post-launch bug-fix support.
+Expected delivery: 1–2 weeks.
+
+Please provide your fixed-price quotation, proposed technical approach, delivery timeline, anticipated recurring costs and examples of relevant work.
+
+We are looking for a cost-effective solution that allows us to launch quickly and expand progressively as the business grows.

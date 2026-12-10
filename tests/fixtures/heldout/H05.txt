@@ -1,0 +1,5 @@
+I need a professional portfolio or personal brand website that showcases my work and makes it easy for visitors to contact me for work or services.
+
+The site should be responsive and mobile-friendly, with a clean design that reflects my personal brand. It should include the essential content and a basic contact form, then be deployed on Vercel.
+
+The finished website should work smoothly across devices and provide a clear path for potential clients to get in touch.

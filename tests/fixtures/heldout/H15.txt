@@ -1,0 +1,10 @@
+I want to build an album printing website similar to https://www.printshoppy.com/custom-photobooks, with a user-friendly online editor that lets customers design every page of their printed photo album themselves.
+
+Customers should be able to upload photos and fully customize their albums, including photos and page layouts, cover style, size, paper type, text, captions, and backgrounds.
+
+The page editor should provide tools to:
+- Add, crop, rotate, and move photos
+- Add text, captions, and stickers
+- Choose backgrounds, frames, and page layouts
+
+The finished website should make it easy for customers to create a personalized album, review their design, and submit it for printing.

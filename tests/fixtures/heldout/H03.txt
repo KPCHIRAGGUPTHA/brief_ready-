@@ -1,0 +1,40 @@
+I am looking for an experienced and professional website developer to design and develop a modern, attractive, and fully responsive real estate company website.
+
+The website should have a premium, professional look and provide an excellent user experience for customers looking to buy, sell, or rent properties.
+
+Required Website Features
+Home Page: Modern design with attractive banners, company introduction, and featured properties.
+About Us: Information about our real estate company, experience, mission, and services.
+Property Listings: Display residential and commercial properties with high-quality images and detailed descriptions.
+Property Search: Advanced search and filters based on location, property type, price, bedrooms, and other features.
+Property Details: Individual pages for each property with photos, pricing, specifications, location, and contact information.
+Buy & Sell Properties: Dedicated sections for buyers, sellers, and investors.
+Contact Us: Contact form, phone number, email, WhatsApp integration, and Google Maps.
+Admin Dashboard: Easy-to-use backend to add, edit, and delete property listings.
+Mobile Responsive: Website must work perfectly on mobile phones, tablets, and desktops.
+SEO Friendly: Proper website structure and basic SEO optimization to improve Google visibility.
+Design Requirements
+Modern, elegant, and premium real estate website design.
+Clean layout with easy navigation.
+Professional fonts, colors, and high-quality property images.
+Fast loading speed and secure website.
+User-friendly experience.
+Developer Requirements
+Must have previous experience developing real estate websites.
+Please share your portfolio or examples of similar projects.
+Must provide a fully functional website.
+Website source code and all necessary files must be handed over after completion.
+Must provide support for website testing and launch.
+What I Expect
+
+I want a complete, professional real estate website that helps my company build trust, attract potential clients, and generate property inquiries.
+
+Please submit your proposal with:
+
+Your experience in real estate website development.
+Examples of previous projects.
+Technology you recommend (WordPress, custom development, etc.).
+Estimated project completion time.
+Your total project cost.
+
+I am looking for a reliable developer who can deliver high-quality work.

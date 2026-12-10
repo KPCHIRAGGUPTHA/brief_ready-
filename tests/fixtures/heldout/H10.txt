@@ -1,0 +1,9 @@
+I need the provided fashion directory theme fully set up and configured into a complete, working website. I will provide the list of directory names; please handle the remaining setup, including populating and organizing the directory content as needed.
+
+All areas and features included with the theme should be completed, configured correctly, and tested to ensure they work as intended. The finished site must be Google-ready, with appropriate SEO setup, search-engine-friendly structure, and all essential site pages and functionality in place.
+
+Please deliver a polished, live-ready fashion directory website with the theme’s available features fully implemented and functioning properly.
+
+- build with wordpress 
+- theme listeo.pro
+- domain will be provided

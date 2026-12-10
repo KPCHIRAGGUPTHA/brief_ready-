@@ -1,0 +1,3 @@
+I need a website or app development project that enables users to sign up, manage their accounts, and access online tools. Please build a secure, intuitive platform with a smooth user experience across desktop and mobile devices.
+
+The final deliverable should include functional user registration, login, account management, and the online tool features required for users to interact with the platform.

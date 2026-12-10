@@ -1,0 +1,12 @@
+I'm looking for a skilled web developer to create a shopfront website for my apparel store. The site needs to be user-friendly and visually appealing, with the primary goal of selling products online.
+
+Key Requirements:
+- Product Customization: Customers should be able to choose size and color options before adding items to their cart.
+- Secure Checkout: The site must support credit and debit card payments.
+
+Ideal Skills and Experience:
+- Proven experience in developing e-commerce websites, particularly for apparel or fashion brands.
+- Strong understanding of user experience (UX) design to ensure a smooth shopping journey.
+- Expertise in setting up secure payment gateways.
+
+Please provide a portfolio of similar projects. Looking forward to your bids!
