@@ -1,0 +1,423 @@
+"use client";
+
+import { useEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent } from "react";
+import type { Mark } from "@/lib/highlight";
+import {
+  briefMarkdown,
+  checklistMarkdown,
+  fullMarkdown,
+  questionsMarkdown,
+  reviewMarkdown,
+} from "@/lib/markdown";
+import { SAMPLES } from "@/lib/samples";
+import { DECISION_IDS, ReviewSchema, type Review } from "@/lib/schema";
+import { derive, emptyOverrides, reducer, type Action, type Overrides } from "@/lib/state";
+import * as storage from "@/lib/storage";
+import { CopyButton } from "./CopyButton";
+import { AlertTriangle, Download, Info, Shield, Spinner } from "./Icons";
+import { OriginalPanel, type Span } from "./OriginalPanel";
+import { BriefTab, ChecklistTab, QuestionsTab } from "./OutputTabs";
+import { ReviewTab } from "./ReviewTab";
+
+const MAX = 5000;
+const TABS = [
+  { id: "review", label: "Review" },
+  { id: "brief", label: "Brief" },
+  { id: "checklist", label: "Checklist" },
+  { id: "questions", label: "Client questions" },
+] as const;
+type TabId = (typeof TABS)[number]["id"];
+
+type LoadAction = Action | { type: "load"; overrides: Overrides };
+const rootReducer = (o: Overrides, a: LoadAction): Overrides => (a.type === "load" ? a.overrides : reducer(o, a));
+
+const DEGRADED_MESSAGE: Record<NonNullable<Review["degradedReason"]>, string> = {
+  no_key: "The AI step is not configured on this server, so this is a rules-only review.",
+  error: "The AI step failed, so this is a rules-only review.",
+  timeout: "The AI step took longer than 15 seconds, so this is a rules-only review.",
+};
+
+export default function BriefReadyApp() {
+  const [text, setText] = useState("");
+  const [analyzedText, setAnalyzedText] = useState("");
+  const [review, setReview] = useState<Review | null>(null);
+  const [overrides, dispatch] = useReducer(rootReducer, undefined, emptyOverrides);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [active, setActive] = useState<Span | null>(null);
+  const [tab, setTab] = useState<TabId>("review");
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const resultsRef = useRef<HTMLHeadingElement | null>(null);
+
+  // Restore the last review and edits from this browser after a refresh.
+  // localStorage only exists after hydration, so this must run in an effect
+  // (reading it during render would make server and client HTML differ).
+  useEffect(() => {
+    const last = storage.loadLast();
+    if (last && ReviewSchema.safeParse(last.review).success) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync from browser storage
+      setText(last.text);
+      setAnalyzedText(last.text);
+      setReview(last.review);
+      dispatch({ type: "load", overrides: { ...emptyOverrides(), ...last.overrides } });
+      setNotice("Restored your last review and edits from this browser.");
+    }
+  }, []);
+
+  // Persist edits locally (never on a server).
+  useEffect(() => {
+    if (review && analyzedText) storage.save({ text: analyzedText, review, overrides, savedAt: Date.now() });
+  }, [review, overrides, analyzedText]);
+
+  const view = useMemo(() => (review ? derive(review, overrides) : null), [review, overrides]);
+
+  const marks = useMemo<Mark[]>(() => {
+    if (!view) return [];
+    const m: Mark[] = [];
+    for (const i of view.items) {
+      if (i.start === undefined || i.end === undefined || i.status === "missing") continue;
+      m.push({ start: i.start, end: i.end, tone: i.status === "confirmed" ? "confirmed" : "unclear" });
+    }
+    for (const id of DECISION_IDS) {
+      const d = view.decisions[id];
+      if (d.start === undefined || d.end === undefined || d.status === "missing") continue;
+      m.push({ start: d.start, end: d.end, tone: d.status === "confirmed" ? "confirmed" : "unclear" });
+    }
+    for (const v of view.vague) m.push({ start: v.start, end: v.end, tone: "unclear" });
+    return m;
+  }, [view]);
+
+  async function analyze(force = false) {
+    const t = text.trim();
+    if (!t) {
+      setError("Paste a project request first, or pick a sample.");
+      return;
+    }
+    setError(null);
+    setNotice(null);
+    if (!force) {
+      const saved = storage.load(t);
+      if (saved && ReviewSchema.safeParse(saved.review).success) {
+        setAnalyzedText(t);
+        setReview(saved.review);
+        dispatch({ type: "load", overrides: { ...emptyOverrides(), ...saved.overrides } });
+        setNotice("Restored your saved edits for this request.");
+        setTab("review");
+        requestAnimationFrame(() => resultsRef.current?.focus());
+        return;
+      }
+    }
+    setLoading(true);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 45_000);
+    try {
+      const res = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: t }),
+        signal: controller.signal,
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(json?.error ?? `The server returned an error (${res.status}).`);
+      const parsed = ReviewSchema.safeParse(json);
+      if (!parsed.success) throw new Error("The server sent a review in an unexpected format.");
+      storage.clear(t);
+      setAnalyzedText(t);
+      setReview(parsed.data);
+      dispatch({ type: "load", overrides: emptyOverrides() });
+      setTab("review");
+      requestAnimationFrame(() => resultsRef.current?.focus());
+    } catch (e) {
+      const err = e as Error;
+      setError(
+        err.name === "AbortError"
+          ? "The analysis took too long. Please try again."
+          : err.message.startsWith("Failed to fetch")
+            ? "Could not reach the server. Check your connection and try again."
+            : err.message,
+      );
+    } finally {
+      clearTimeout(timer);
+      setLoading(false);
+    }
+  }
+
+  function newRequest() {
+    setReview(null);
+    setNotice(null);
+    setError(null);
+    setActive(null);
+  }
+
+  function clearSaved() {
+    storage.clear(analyzedText);
+    dispatch({ type: "reset" });
+    setNotice("Saved edits cleared. Labels, brief, checklist and questions are back to the generated version.");
+  }
+
+  function onTabKey(e: KeyboardEvent<HTMLButtonElement>) {
+    const idx = TABS.findIndex((t) => t.id === tab);
+    let next = idx;
+    if (e.key === "ArrowRight") next = (idx + 1) % TABS.length;
+    else if (e.key === "ArrowLeft") next = (idx - 1 + TABS.length) % TABS.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = TABS.length - 1;
+    else return;
+    e.preventDefault();
+    setTab(TABS[next].id);
+    tabRefs.current[TABS[next].id]?.focus();
+  }
+
+  const copyText = (): string => {
+    if (!view) return "";
+    switch (tab) {
+      case "review":
+        return reviewMarkdown(view.items, view.decisions, view.vague);
+      case "brief":
+        return briefMarkdown(view.brief);
+      case "checklist":
+        return checklistMarkdown(view.checklist, overrides.ticked);
+      case "questions":
+        return questionsMarkdown(view.questions);
+    }
+  };
+
+  function downloadMd() {
+    if (!view || !review) return;
+    const md = fullMarkdown({
+      request: analyzedText,
+      review: reviewMarkdown(view.items, view.decisions, view.vague),
+      brief: briefMarkdown(view.brief),
+      checklist: checklistMarkdown(view.checklist, overrides.ticked),
+      questions: questionsMarkdown(view.questions),
+      degraded: review.degraded,
+    });
+    const url = URL.createObjectURL(new Blob([md], { type: "text/markdown;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "briefready-brief.md";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  const counts = view
+    ? {
+        confirmed: view.items.filter((i) => i.status === "confirmed").length +
+          DECISION_IDS.filter((id) => view.decisions[id].status === "confirmed").length,
+        unclear: view.items.filter((i) => i.status === "unclear").length +
+          DECISION_IDS.filter((id) => view.decisions[id].status === "unclear").length + view.vague.length,
+        missing: view.items.filter((i) => i.status === "missing").length +
+          DECISION_IDS.filter((id) => view.decisions[id].status === "missing").length,
+      }
+    : null;
+
+  return (
+    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:py-10">
+      <header className="mb-6">
+        <p className="text-sm font-semibold tracking-wide text-indigo-700">BriefReady</p>
+        <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
+          Know exactly what your client said, and what they didn&apos;t.
+        </h1>
+        <p className="mt-2 max-w-3xl text-slate-600">
+          Paste one project request. BriefReady separates <strong>Confirmed</strong> requirements (each backed by an
+          exact quote, checked in code) from <strong>Unclear</strong> wording and <strong>Missing</strong> decisions,
+          then drafts an editable brief, a checklist and questions for the client.
+        </p>
+      </header>
+
+      {!review && (
+        <section aria-labelledby="input-heading" className="card p-4 sm:p-6">
+          <h2 id="input-heading" className="sr-only">Project request</h2>
+          <label htmlFor="request" className="block text-sm font-medium text-slate-900">
+            Paste one project request (chat message or email)
+          </label>
+          <textarea
+            id="request"
+            value={text}
+            maxLength={MAX}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) analyze();
+            }}
+            rows={10}
+            placeholder="e.g. Hi, we need a website for our café with an online menu…"
+            aria-describedby="request-count request-privacy"
+            className="field mt-2 w-full resize-y text-[15px] leading-6 text-slate-900"
+          />
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+            <p id="request-count" className={`text-xs ${text.length >= MAX ? "text-rose-700" : "text-slate-500"}`}>
+              {text.length.toLocaleString()} / {MAX.toLocaleString()} characters
+            </p>
+            <button type="button" className="btn-primary" onClick={() => analyze()} disabled={loading}>
+              {loading ? (
+                <>
+                  <Spinner /> Analysing…
+                </>
+              ) : (
+                "Analyse request"
+              )}
+            </button>
+          </div>
+          <div className="mt-4">
+            <p className="text-sm font-medium text-slate-800">Or try a sample:</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {SAMPLES.map((s) => (
+                <button
+                  key={s.label}
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => {
+                    setText(s.text);
+                    setError(null);
+                  }}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          {error && (
+            <p role="alert" className="mt-4 flex items-start gap-2 rounded-lg bg-rose-50 p-3 text-sm text-rose-800">
+              <AlertTriangle className="mt-0.5 shrink-0" /> {error}
+            </p>
+          )}
+          <p id="request-privacy" className="mt-4 flex items-start gap-2 text-xs text-slate-600">
+            <Shield className="mt-0.5 shrink-0" />
+            Requests are not stored on our server. The text is sent once to the AI model to analyse it, and your
+            edits stay in this browser. Remove names, phone numbers or other personal details you don&apos;t want
+            processed.
+          </p>
+        </section>
+      )}
+
+      {review && view && counts && (
+        <div>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 ref={resultsRef} tabIndex={-1} className="text-lg font-semibold text-slate-900 outline-none">
+              Review: {counts.confirmed} confirmed, {counts.unclear} unclear, {counts.missing} missing
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="btn-secondary" onClick={newRequest}>
+                New request
+              </button>
+              <button type="button" className="btn-secondary" onClick={clearSaved}>
+                Clear saved edits
+              </button>
+              <button type="button" className="btn-primary" onClick={downloadMd}>
+                <Download /> Download .md
+              </button>
+            </div>
+          </div>
+
+          <div className="mb-4 space-y-2">
+            <p className="banner border-indigo-200 bg-indigo-50 text-indigo-900">
+              <Info className="mt-0.5 shrink-0" />
+              <span>
+                <strong>Draft: review before sending.</strong> Confirmed points carry an exact quote from the request;
+                every other field stays &ldquo;To be confirmed&rdquo; until the client answers.
+              </span>
+            </p>
+            {review.degraded && review.degradedReason && (
+              <p className="banner border-amber-300 bg-amber-50 text-amber-900" role="status">
+                <AlertTriangle className="mt-0.5 shrink-0" />
+                <span>
+                  <strong>Rules-only review.</strong> {DEGRADED_MESSAGE[review.degradedReason]} Vague wording and
+                  decisions were checked by keyword rules; deliverables and features were not extracted.{" "}
+                  <button type="button" className="btn-link" onClick={() => analyze(true)} disabled={loading}>
+                    {loading ? "Retrying…" : "Try the AI step again"}
+                  </button>
+                </span>
+              </p>
+            )}
+            {!!review.verifier?.downgraded && (
+              <p className="banner border-slate-200 bg-slate-50 text-slate-800">
+                <Shield className="mt-0.5 shrink-0" />
+                <span>
+                  The quote verifier downgraded {review.verifier.downgraded} AI claim
+                  {review.verifier.downgraded > 1 ? "s" : ""} because the quote was not found word for word in the
+                  request, or rested only on vague wording.
+                </span>
+              </p>
+            )}
+            {notice && (
+              <p className="banner border-slate-200 bg-white text-slate-700" role="status">
+                <Info className="mt-0.5 shrink-0" />
+                <span>
+                  {notice}{" "}
+                  {notice.startsWith("Restored") && (
+                    <button type="button" className="btn-link" onClick={() => analyze(true)} disabled={loading}>
+                      {loading ? "Analysing…" : "Re-analyse"}
+                    </button>
+                  )}
+                </span>
+              </p>
+            )}
+            {error && (
+              <p role="alert" className="banner border-rose-200 bg-rose-50 text-rose-800">
+                <AlertTriangle className="mt-0.5 shrink-0" /> {error}
+              </p>
+            )}
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
+            <div className="lg:sticky lg:top-4">
+              <OriginalPanel text={analyzedText} marks={marks} active={active} />
+            </div>
+
+            <section className="card" aria-label="Editable draft">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-2 pt-2 sm:px-4">
+                <div role="tablist" aria-label="Draft sections" className="flex flex-wrap gap-1">
+                  {TABS.map((t) => (
+                    <button
+                      key={t.id}
+                      ref={(el) => {
+                        tabRefs.current[t.id] = el;
+                      }}
+                      role="tab"
+                      id={`tab-${t.id}`}
+                      aria-selected={tab === t.id}
+                      aria-controls={`panel-${t.id}`}
+                      tabIndex={tab === t.id ? 0 : -1}
+                      onClick={() => setTab(t.id)}
+                      onKeyDown={onTabKey}
+                      className={`tab ${tab === t.id ? "tab-active" : ""}`}
+                    >
+                      {t.label}
+                      {t.id === "questions" && <span className="ml-1 text-xs text-slate-500">({view.questions.length})</span>}
+                      {t.id === "checklist" && <span className="ml-1 text-xs text-slate-500">({view.checklist.length})</span>}
+                    </button>
+                  ))}
+                </div>
+                <div className="pb-2">
+                  <CopyButton getText={copyText} label={`Copy ${TABS.find((t) => t.id === tab)!.label.toLowerCase()}`} />
+                </div>
+              </div>
+              <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="p-4">
+                {tab === "review" && (
+                  <ReviewTab
+                    view={view}
+                    dispatch={dispatch}
+                    setActive={setActive}
+                    summary={review.summary}
+                    dismissedCount={overrides.dismissed.length}
+                  />
+                )}
+                {tab === "brief" && <BriefTab view={view} dispatch={dispatch} />}
+                {tab === "checklist" && <ChecklistTab view={view} dispatch={dispatch} ticked={overrides.ticked} />}
+                {tab === "questions" && <QuestionsTab view={view} dispatch={dispatch} />}
+              </div>
+            </section>
+          </div>
+        </div>
+      )}
+
+      <footer className="mt-10 border-t border-slate-200 pt-4 text-xs text-slate-500">
+        BriefReady never sends anything to your client: you copy and send. No accounts, no database.
+        {review?.model && <> AI model: {review.model}.</>}
+      </footer>
+    </div>
+  );
+}
