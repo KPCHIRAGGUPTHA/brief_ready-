@@ -1,12 +1,12 @@
 import BriefReadyApp from "@/components/BriefReadyApp";
-import { BeamsBackground } from "@/components/ui/beams-background";
+import { KineticGrid } from "@/components/ui/kinetic-grid";
 
 export default function Home() {
   return (
-    <BeamsBackground intensity="medium" className="flex-1">
+    <KineticGrid className="flex-1">
       <main>
         <BriefReadyApp />
       </main>
-    </BeamsBackground>
+    </KineticGrid>
   );
 }
