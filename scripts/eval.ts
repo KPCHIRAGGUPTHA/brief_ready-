@@ -17,7 +17,10 @@ import { detectDecisions, findVagueTerms } from "../lib/rules";
 import { DECISION_LABELS, type DecisionId } from "../lib/schema";
 import { AUDIT_COLUMNS, readAudit } from "./audit";
 
-const dir = path.resolve(import.meta.dirname, "../tests/fixtures");
+// --set=heldout scores the held-out requests (tests/fixtures/heldout, files H01.txt…).
+const heldout = process.argv.includes("--set=heldout");
+const dir = path.resolve(import.meta.dirname, heldout ? "../tests/fixtures/heldout" : "../tests/fixtures");
+const prefix = heldout ? "H" : "";
 const rows = readAudit(readFileSync(path.join(dir, "audit.csv"), "utf8"));
 const ids = Object.values(AUDIT_COLUMNS) as DecisionId[];
 const short: Record<string, string> = {
@@ -29,7 +32,7 @@ type Cell = { audit: boolean; rules: boolean };
 const results: { n: number; title: string; cells: Record<string, Cell>; vagueFound: number; vagueTotal: number; missed: string[] }[] = [];
 
 for (const row of rows) {
-  const file = path.join(dir, `${String(row.n).padStart(2, "0")}.txt`);
+  const file = path.join(dir, `${prefix}${String(row.n).padStart(2, "0")}.txt`);
   if (!existsSync(file)) {
     console.warn(`skip #${row.n}: ${file} not found`);
     continue;

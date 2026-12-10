@@ -41,7 +41,7 @@ Round 2 built the full core flow: paste, review, edit, copy. Round 3 builds on t
   - Add per-decision precision and recall to the README for every model in the fallback chain.
   - Fail CI if unverified confirmations ever rise above 0.
   - Do targeted prompt and rule work on content owner and definition of done.
-- **A held-out test set:** 20 new real requests audited *before* any tuning, so the scores mean something.
+- **A human-labelled held-out set:** a first held-out set of 19 requests (labelled by Claude before any run) is already in the README. Round 3 adds 20 more requests labelled by people who quote freelance work, with two labellers per request and their agreement reported. The vague-word list is widened only after that, and is measured on a fresh set.
 - **Offline rules-only mode:** a switch that never calls the AI and works without network access, for sensitive requests. It already works as a fallback and becomes a deliberate choice.
 - **Accessibility audit (WCAG 2.2 AA):**
   - keyboard-only and screen-reader passes (NVDA)

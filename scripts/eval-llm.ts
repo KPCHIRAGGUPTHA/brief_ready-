@@ -31,7 +31,11 @@ for (const line of (existsSync(path.join(root, ".env.local")) ? readFileSync(pat
   if (m && !process.env[m[1]]) process.env[m[1]] = m[2].trim();
 }
 
-const dir = path.join(root, "tests/fixtures");
+// --set=heldout scores the held-out requests (tests/fixtures/heldout, files H01.txt…).
+const heldout = process.argv.includes("--set=heldout");
+const dir = path.join(root, heldout ? "tests/fixtures/heldout" : "tests/fixtures");
+const prefix = heldout ? "H" : "";
+const outName = heldout ? "llm-eval-heldout.json" : "llm-eval.json";
 const ids = Object.values(AUDIT_COLUMNS) as DecisionId[];
 const short: Record<string, string> = {
   pages: "Pg", features: "Ft", content_owner: "Co", deadline: "Dl",
@@ -62,7 +66,7 @@ async function main() {
   const delayMs = (delayArg ? Number(delayArg.split("=")[1]) : 13) * 1000;
   for (const [i, row] of rows.entries()) {
     if (i > 0 && delayMs > 0) await new Promise((r) => setTimeout(r, delayMs));
-    const file = path.join(dir, `${String(row.n).padStart(2, "0")}.txt`);
+    const file = path.join(dir, `${prefix}${String(row.n).padStart(2, "0")}.txt`);
     if (!existsSync(file)) continue;
     const text = readFileSync(file, "utf8");
     const t0 = Date.now();
@@ -132,7 +136,7 @@ async function main() {
   };
 
   mkdirSync(path.join(root, "eval-results"), { recursive: true });
-  writeFileSync(path.join(root, "eval-results/llm-eval.json"), JSON.stringify({ summary, perDecision, results }, null, 2) + "\n");
+  writeFileSync(path.join(root, `eval-results/${outName}`), JSON.stringify({ summary, perDecision, results }, null, 2) + "\n");
 
   const pct = (x: number) => `${(x * 100).toFixed(0)}%`;
   console.log(`\nPer decision (${live.length} requests without fallback)`);
@@ -153,7 +157,7 @@ Full pipeline (primary ${summary.model}; answered by ${JSON.stringify(modelsUsed
   Verifier downgrades (total)        ${summary.verifierDowngrades}
   Questions per request              ${summary.questionsRange.join("–")}
   Latency p50 / p95 / max            ${summary.latencyMs.p50} / ${summary.latencyMs.p95} / ${summary.latencyMs.max} ms
-  Saved: eval-results/llm-eval.json
+  Saved: eval-results/${outName}
 `);
 }
 

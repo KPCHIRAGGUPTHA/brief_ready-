@@ -1,0 +1,997 @@
+{
+  "summary": {
+    "model": "gemini-2.5-flash",
+    "modelsUsed": {
+      "gemini-2.5-flash": 10,
+      "gemini-3.5-flash": 4,
+      "gemini-3.5-flash-lite": 1
+    },
+    "requests": 19,
+    "fallbacks": 4,
+    "mentionAgreement": 0.8833333333333333,
+    "exactAgreement": 0.825,
+    "openGapRecall": 0.941747572815534,
+    "confirmedPrecision": 0.9523809523809523,
+    "falseConfirmations": 1,
+    "auditNotStated": 87,
+    "confirmedWithVerifiedQuote": "93 / 93 items (+ confirmed decisions; unverified total: 0)",
+    "unverifiedConfirmed": 0,
+    "verifierDowngrades": 5,
+    "questionsRange": [
+      7,
+      8
+    ],
+    "latencyMs": {
+      "p50": 5739,
+      "p95": 15028,
+      "max": 15028
+    },
+    "date": "2026-12-10"
+  },
+  "perDecision": [
+    {
+      "id": "pages",
+      "mention": 12,
+      "exact": 12,
+      "openGaps": 14,
+      "openCaught": 14,
+      "auditN": 12,
+      "falseConfirmed": 0,
+      "confirmed": 1,
+      "confirmedOk": 1
+    },
+    {
+      "id": "features",
+      "mention": 12,
+      "exact": 9,
+      "openGaps": 6,
+      "openCaught": 3,
+      "auditN": 3,
+      "falseConfirmed": 1,
+      "confirmed": 11,
+      "confirmedOk": 10
+    },
+    {
+      "id": "content_owner",
+      "mention": 14,
+      "exact": 13,
+      "openGaps": 13,
+      "openCaught": 13,
+      "auditN": 11,
+      "falseConfirmed": 0,
+      "confirmed": 1,
+      "confirmedOk": 1
+    },
+    {
+      "id": "deadline",
+      "mention": 13,
+      "exact": 13,
+      "openGaps": 15,
+      "openCaught": 15,
+      "auditN": 15,
+      "falseConfirmed": 0,
+      "confirmed": 0,
+      "confirmedOk": 0
+    },
+    {
+      "id": "platform",
+      "mention": 13,
+      "exact": 13,
+      "openGaps": 11,
+      "openCaught": 11,
+      "auditN": 11,
+      "falseConfirmed": 0,
+      "confirmed": 4,
+      "confirmedOk": 4
+    },
+    {
+      "id": "hosting_domain",
+      "mention": 15,
+      "exact": 14,
+      "openGaps": 14,
+      "openCaught": 13,
+      "auditN": 12,
+      "falseConfirmed": 0,
+      "confirmed": 2,
+      "confirmedOk": 2
+    },
+    {
+      "id": "definition_of_done",
+      "mention": 12,
+      "exact": 10,
+      "openGaps": 15,
+      "openCaught": 13,
+      "auditN": 8,
+      "falseConfirmed": 0,
+      "confirmed": 2,
+      "confirmedOk": 2
+    },
+    {
+      "id": "revisions",
+      "mention": 15,
+      "exact": 15,
+      "openGaps": 15,
+      "openCaught": 15,
+      "auditN": 15,
+      "falseConfirmed": 0,
+      "confirmed": 0,
+      "confirmedOk": 0
+    }
+  ],
+  "results": [
+    {
+      "n": 1,
+      "title": "User Account Web Platform",
+      "ms": 15018,
+      "degraded": true,
+      "reason": "timeout",
+      "downgraded": 0,
+      "confirmedItems": 0,
+      "unclearItems": 0,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "M"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "U"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "N",
+          "got": "M"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "P",
+          "got": "U"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 2,
+      "title": "Launch Health Performance Website Fast",
+      "ms": 15028,
+      "degraded": true,
+      "reason": "timeout",
+      "downgraded": 0,
+      "confirmedItems": 0,
+      "unclearItems": 0,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "M"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "U"
+        },
+        "content_owner": {
+          "audit": "Y",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "Y",
+          "got": "U"
+        },
+        "platform": {
+          "audit": "P",
+          "got": "U"
+        },
+        "hosting_domain": {
+          "audit": "Y",
+          "got": "U"
+        },
+        "definition_of_done": {
+          "audit": "P",
+          "got": "U"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 3,
+      "title": "Premium Real Estate Website Development",
+      "model": "gemini-2.5-flash",
+      "ms": 8576,
+      "degraded": false,
+      "downgraded": 2,
+      "confirmedItems": 12,
+      "unclearItems": 4,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "U"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "U"
+        },
+        "platform": {
+          "audit": "N",
+          "got": "U"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "P",
+          "got": "C"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 4,
+      "title": "Psychology Therapy Booking Website",
+      "model": "gemini-2.5-flash",
+      "ms": 2303,
+      "degraded": false,
+      "downgraded": 0,
+      "confirmedItems": 8,
+      "unclearItems": 2,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "M"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "N",
+          "got": "M"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "N",
+          "got": "M"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 5,
+      "title": "Personal Brand Portfolio Website",
+      "model": "gemini-2.5-flash",
+      "ms": 3359,
+      "degraded": false,
+      "downgraded": 2,
+      "confirmedItems": 5,
+      "unclearItems": 3,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "M"
+        },
+        "features": {
+          "audit": "P",
+          "got": "C"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "N",
+          "got": "U"
+        },
+        "hosting_domain": {
+          "audit": "P",
+          "got": "C"
+        },
+        "definition_of_done": {
+          "audit": "P",
+          "got": "U"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 6,
+      "title": "Accounting & Compliance Service Website",
+      "model": "gemini-2.5-flash",
+      "ms": 2283,
+      "degraded": false,
+      "downgraded": 0,
+      "confirmedItems": 0,
+      "unclearItems": 0,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "M"
+        },
+        "features": {
+          "audit": "N",
+          "got": "U"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "N",
+          "got": "M"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "N",
+          "got": "U"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 7,
+      "title": "Secure Booking Website With Full Ownership",
+      "model": "gemini-3.5-flash",
+      "ms": 8516,
+      "degraded": false,
+      "downgraded": 0,
+      "confirmedItems": 15,
+      "unclearItems": 2,
+      "unverifiedConfirmed": 0,
+      "questions": 7,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "M"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "U"
+        },
+        "platform": {
+          "audit": "N",
+          "got": "M"
+        },
+        "hosting_domain": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "definition_of_done": {
+          "audit": "P",
+          "got": "C"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 8,
+      "title": "Creative Portfolio Website Design",
+      "model": "gemini-2.5-flash",
+      "ms": 4259,
+      "degraded": false,
+      "downgraded": 1,
+      "confirmedItems": 3,
+      "unclearItems": 5,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "M"
+        },
+        "features": {
+          "audit": "P",
+          "got": "C"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "N",
+          "got": "M"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "N",
+          "got": "U"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 9,
+      "title": "Build a Physical Product Store",
+      "model": "gemini-3.5-flash",
+      "ms": 4982,
+      "degraded": false,
+      "downgraded": 0,
+      "confirmedItems": 9,
+      "unclearItems": 2,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "M"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "N",
+          "got": "M"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "N",
+          "got": "M"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 10,
+      "title": "Build a Fashion Directory Website",
+      "model": "gemini-3.5-flash",
+      "ms": 7582,
+      "degraded": false,
+      "downgraded": 0,
+      "confirmedItems": 5,
+      "unclearItems": 6,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "U"
+        },
+        "features": {
+          "audit": "P",
+          "got": "U"
+        },
+        "content_owner": {
+          "audit": "P",
+          "got": "U"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "hosting_domain": {
+          "audit": "P",
+          "got": "U"
+        },
+        "definition_of_done": {
+          "audit": "P",
+          "got": "U"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 11,
+      "title": "Not-for-Profit Website Setup",
+      "ms": 15006,
+      "degraded": true,
+      "reason": "timeout",
+      "downgraded": 0,
+      "confirmedItems": 0,
+      "unclearItems": 0,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "M"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "U"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "N",
+          "got": "M"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "N",
+          "got": "M"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 12,
+      "title": "Build a Company Website",
+      "model": "gemini-2.5-flash",
+      "ms": 8787,
+      "degraded": false,
+      "downgraded": 0,
+      "confirmedItems": 5,
+      "unclearItems": 3,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "U"
+        },
+        "features": {
+          "audit": "N",
+          "got": "U"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "N",
+          "got": "M"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "N",
+          "got": "M"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 13,
+      "title": "E-commerce Apparel Store Website",
+      "model": "gemini-2.5-flash",
+      "ms": 2449,
+      "degraded": false,
+      "downgraded": 0,
+      "confirmedItems": 4,
+      "unclearItems": 2,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "M"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "N",
+          "got": "M"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "N",
+          "got": "M"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 14,
+      "title": "Brand Trust Website Content Creation",
+      "model": "gemini-2.5-flash",
+      "ms": 5739,
+      "degraded": false,
+      "downgraded": 0,
+      "confirmedItems": 5,
+      "unclearItems": 2,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "P",
+          "got": "U"
+        },
+        "features": {
+          "audit": "N",
+          "got": "C"
+        },
+        "content_owner": {
+          "audit": "Y",
+          "got": "U"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "N",
+          "got": "M"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "N",
+          "got": "M"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 15,
+      "title": "Custom Photo Album Design Website",
+      "model": "gemini-3.5-flash-lite",
+      "ms": 14336,
+      "degraded": false,
+      "downgraded": 0,
+      "confirmedItems": 10,
+      "unclearItems": 2,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "M"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "N",
+          "got": "M"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "P",
+          "got": "U"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 16,
+      "title": "Automated Dropshipping Amazon Store Setup",
+      "model": "gemini-3.5-flash",
+      "ms": 4970,
+      "degraded": false,
+      "downgraded": 0,
+      "confirmedItems": 4,
+      "unclearItems": 0,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "M"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "N",
+          "got": "M"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 17,
+      "title": "Boost Local Store Visits via Social Media",
+      "ms": 15008,
+      "degraded": true,
+      "reason": "timeout",
+      "downgraded": 0,
+      "confirmedItems": 0,
+      "unclearItems": 0,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "M"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "U"
+        },
+        "content_owner": {
+          "audit": "Y",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "N",
+          "got": "M"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "N",
+          "got": "M"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 18,
+      "title": "Shopify Store for US Currency",
+      "model": "gemini-2.5-flash",
+      "ms": 3931,
+      "degraded": false,
+      "downgraded": 0,
+      "confirmedItems": 5,
+      "unclearItems": 2,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "P",
+          "got": "M"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "content_owner": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "P",
+          "got": "U"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 19,
+      "title": "Add Products to US TikTok Shop",
+      "model": "gemini-2.5-flash",
+      "ms": 3025,
+      "degraded": false,
+      "downgraded": 0,
+      "confirmedItems": 3,
+      "unclearItems": 1,
+      "unverifiedConfirmed": 0,
+      "questions": 7,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "M"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "content_owner": {
+          "audit": "P",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "P",
+          "got": "M"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    }
+  ]
+}

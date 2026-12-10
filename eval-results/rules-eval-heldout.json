@@ -1,0 +1,892 @@
+{
+  "summary": {
+    "requests": 19,
+    "agreement": 0.875,
+    "gapRecall": 0.9351851851851852,
+    "gapPrecision": 0.8938053097345132,
+    "avgGapsAudit": 5.684210526315789,
+    "avgGapsRules": 5.947368421052632,
+    "avgGapsCaught": 5.315789473684211,
+    "vagueRecall": 0.7619047619047619
+  },
+  "perDecision": [
+    {
+      "id": "pages",
+      "agree": 18,
+      "auditGaps": 16,
+      "caughtGaps": 16,
+      "rulesGaps": 17,
+      "correctGaps": 16
+    },
+    {
+      "id": "features",
+      "agree": 14,
+      "auditGaps": 3,
+      "caughtGaps": 0,
+      "rulesGaps": 2,
+      "correctGaps": 0
+    },
+    {
+      "id": "content_owner",
+      "agree": 14,
+      "auditGaps": 13,
+      "caughtGaps": 13,
+      "rulesGaps": 18,
+      "correctGaps": 13
+    },
+    {
+      "id": "deadline",
+      "agree": 18,
+      "auditGaps": 18,
+      "caughtGaps": 17,
+      "rulesGaps": 17,
+      "correctGaps": 17
+    },
+    {
+      "id": "platform",
+      "agree": 16,
+      "auditGaps": 14,
+      "caughtGaps": 13,
+      "rulesGaps": 15,
+      "correctGaps": 13
+    },
+    {
+      "id": "hosting_domain",
+      "agree": 19,
+      "auditGaps": 15,
+      "caughtGaps": 15,
+      "rulesGaps": 15,
+      "correctGaps": 15
+    },
+    {
+      "id": "definition_of_done",
+      "agree": 15,
+      "auditGaps": 10,
+      "caughtGaps": 8,
+      "rulesGaps": 10,
+      "correctGaps": 8
+    },
+    {
+      "id": "revisions",
+      "agree": 19,
+      "auditGaps": 19,
+      "caughtGaps": 19,
+      "rulesGaps": 19,
+      "correctGaps": 19
+    }
+  ],
+  "results": [
+    {
+      "n": 1,
+      "title": "User Account Web Platform",
+      "cells": {
+        "pages": {
+          "audit": false,
+          "rules": false
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": false,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": false
+        },
+        "platform": {
+          "audit": false,
+          "rules": false
+        },
+        "hosting_domain": {
+          "audit": false,
+          "rules": false
+        },
+        "definition_of_done": {
+          "audit": true,
+          "rules": true
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 3,
+      "vagueTotal": 3,
+      "missed": []
+    },
+    {
+      "n": 2,
+      "title": "Launch Health Performance Website Fast",
+      "cells": {
+        "pages": {
+          "audit": false,
+          "rules": false
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": true,
+          "rules": false
+        },
+        "deadline": {
+          "audit": true,
+          "rules": true
+        },
+        "platform": {
+          "audit": true,
+          "rules": true
+        },
+        "hosting_domain": {
+          "audit": true,
+          "rules": true
+        },
+        "definition_of_done": {
+          "audit": true,
+          "rules": true
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 5,
+      "vagueTotal": 6,
+      "missed": [
+        "cost-effective"
+      ]
+    },
+    {
+      "n": 3,
+      "title": "Premium Real Estate Website Development",
+      "cells": {
+        "pages": {
+          "audit": true,
+          "rules": true
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": false,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": false
+        },
+        "platform": {
+          "audit": false,
+          "rules": true
+        },
+        "hosting_domain": {
+          "audit": false,
+          "rules": false
+        },
+        "definition_of_done": {
+          "audit": true,
+          "rules": true
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 11,
+      "vagueTotal": 11,
+      "missed": []
+    },
+    {
+      "n": 4,
+      "title": "Psychology Therapy Booking Website",
+      "cells": {
+        "pages": {
+          "audit": false,
+          "rules": false
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": false,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": false
+        },
+        "platform": {
+          "audit": false,
+          "rules": false
+        },
+        "hosting_domain": {
+          "audit": false,
+          "rules": false
+        },
+        "definition_of_done": {
+          "audit": false,
+          "rules": false
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 4,
+      "vagueTotal": 4,
+      "missed": []
+    },
+    {
+      "n": 5,
+      "title": "Personal Brand Portfolio Website",
+      "cells": {
+        "pages": {
+          "audit": false,
+          "rules": false
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": false,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": false
+        },
+        "platform": {
+          "audit": false,
+          "rules": false
+        },
+        "hosting_domain": {
+          "audit": true,
+          "rules": true
+        },
+        "definition_of_done": {
+          "audit": true,
+          "rules": true
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 4,
+      "vagueTotal": 6,
+      "missed": [
+        "essential",
+        "smoothly"
+      ]
+    },
+    {
+      "n": 6,
+      "title": "Accounting & Compliance Service Website",
+      "cells": {
+        "pages": {
+          "audit": false,
+          "rules": false
+        },
+        "features": {
+          "audit": false,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": false,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": false
+        },
+        "platform": {
+          "audit": false,
+          "rules": false
+        },
+        "hosting_domain": {
+          "audit": false,
+          "rules": false
+        },
+        "definition_of_done": {
+          "audit": false,
+          "rules": true
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 2,
+      "vagueTotal": 4,
+      "missed": [
+        "accuracy",
+        "timely"
+      ]
+    },
+    {
+      "n": 7,
+      "title": "Secure Booking Website With Full Ownership",
+      "cells": {
+        "pages": {
+          "audit": false,
+          "rules": false
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": false,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": true
+        },
+        "platform": {
+          "audit": false,
+          "rules": false
+        },
+        "hosting_domain": {
+          "audit": true,
+          "rules": true
+        },
+        "definition_of_done": {
+          "audit": true,
+          "rules": true
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 2,
+      "vagueTotal": 3,
+      "missed": [
+        "custom"
+      ]
+    },
+    {
+      "n": 8,
+      "title": "Creative Portfolio Website Design",
+      "cells": {
+        "pages": {
+          "audit": false,
+          "rules": false
+        },
+        "features": {
+          "audit": true,
+          "rules": false
+        },
+        "content_owner": {
+          "audit": false,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": false
+        },
+        "platform": {
+          "audit": false,
+          "rules": false
+        },
+        "hosting_domain": {
+          "audit": false,
+          "rules": false
+        },
+        "definition_of_done": {
+          "audit": false,
+          "rules": true
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 5,
+      "vagueTotal": 6,
+      "missed": [
+        "clearly"
+      ]
+    },
+    {
+      "n": 9,
+      "title": "Build a Physical Product Store",
+      "cells": {
+        "pages": {
+          "audit": false,
+          "rules": false
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": false,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": false
+        },
+        "platform": {
+          "audit": false,
+          "rules": false
+        },
+        "hosting_domain": {
+          "audit": false,
+          "rules": false
+        },
+        "definition_of_done": {
+          "audit": false,
+          "rules": false
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 3,
+      "vagueTotal": 4,
+      "missed": [
+        "clear"
+      ]
+    },
+    {
+      "n": 10,
+      "title": "Build a Fashion Directory Website",
+      "cells": {
+        "pages": {
+          "audit": false,
+          "rules": false
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": true,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": false
+        },
+        "platform": {
+          "audit": true,
+          "rules": true
+        },
+        "hosting_domain": {
+          "audit": true,
+          "rules": true
+        },
+        "definition_of_done": {
+          "audit": true,
+          "rules": true
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 3,
+      "vagueTotal": 6,
+      "missed": [
+        "fully",
+        "appropriate",
+        "essential"
+      ]
+    },
+    {
+      "n": 11,
+      "title": "Not-for-Profit Website Setup",
+      "cells": {
+        "pages": {
+          "audit": false,
+          "rules": false
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": false,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": false
+        },
+        "platform": {
+          "audit": false,
+          "rules": false
+        },
+        "hosting_domain": {
+          "audit": false,
+          "rules": false
+        },
+        "definition_of_done": {
+          "audit": false,
+          "rules": false
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 2,
+      "vagueTotal": 2,
+      "missed": []
+    },
+    {
+      "n": 12,
+      "title": "Build a Company Website",
+      "cells": {
+        "pages": {
+          "audit": false,
+          "rules": false
+        },
+        "features": {
+          "audit": false,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": false,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": false
+        },
+        "platform": {
+          "audit": false,
+          "rules": false
+        },
+        "hosting_domain": {
+          "audit": false,
+          "rules": false
+        },
+        "definition_of_done": {
+          "audit": false,
+          "rules": false
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 2,
+      "vagueTotal": 3,
+      "missed": [
+        "smoothly"
+      ]
+    },
+    {
+      "n": 13,
+      "title": "E-commerce Apparel Store Website",
+      "cells": {
+        "pages": {
+          "audit": false,
+          "rules": false
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": false,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": false
+        },
+        "platform": {
+          "audit": false,
+          "rules": false
+        },
+        "hosting_domain": {
+          "audit": false,
+          "rules": false
+        },
+        "definition_of_done": {
+          "audit": false,
+          "rules": false
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 3,
+      "vagueTotal": 3,
+      "missed": []
+    },
+    {
+      "n": 14,
+      "title": "Brand Trust Website Content Creation",
+      "cells": {
+        "pages": {
+          "audit": true,
+          "rules": true
+        },
+        "features": {
+          "audit": false,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": true,
+          "rules": true
+        },
+        "deadline": {
+          "audit": false,
+          "rules": false
+        },
+        "platform": {
+          "audit": false,
+          "rules": false
+        },
+        "hosting_domain": {
+          "audit": false,
+          "rules": false
+        },
+        "definition_of_done": {
+          "audit": false,
+          "rules": false
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 1,
+      "vagueTotal": 3,
+      "missed": [
+        "clear",
+        "compelling"
+      ]
+    },
+    {
+      "n": 15,
+      "title": "Custom Photo Album Design Website",
+      "cells": {
+        "pages": {
+          "audit": false,
+          "rules": false
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": false,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": false
+        },
+        "platform": {
+          "audit": false,
+          "rules": false
+        },
+        "hosting_domain": {
+          "audit": false,
+          "rules": false
+        },
+        "definition_of_done": {
+          "audit": true,
+          "rules": true
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 2,
+      "vagueTotal": 2,
+      "missed": []
+    },
+    {
+      "n": 16,
+      "title": "Automated Dropshipping Amazon Store Setup",
+      "cells": {
+        "pages": {
+          "audit": false,
+          "rules": false
+        },
+        "features": {
+          "audit": true,
+          "rules": false
+        },
+        "content_owner": {
+          "audit": false,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": false
+        },
+        "platform": {
+          "audit": true,
+          "rules": false
+        },
+        "hosting_domain": {
+          "audit": false,
+          "rules": false
+        },
+        "definition_of_done": {
+          "audit": false,
+          "rules": false
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 1,
+      "vagueTotal": 2,
+      "missed": [
+        "fully automated"
+      ]
+    },
+    {
+      "n": 17,
+      "title": "Boost Local Store Visits via Social Media",
+      "cells": {
+        "pages": {
+          "audit": false,
+          "rules": false
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": true,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": false
+        },
+        "platform": {
+          "audit": false,
+          "rules": false
+        },
+        "hosting_domain": {
+          "audit": false,
+          "rules": false
+        },
+        "definition_of_done": {
+          "audit": false,
+          "rules": false
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 2,
+      "vagueTotal": 3,
+      "missed": [
+        "detailed"
+      ]
+    },
+    {
+      "n": 18,
+      "title": "Shopify Store for US Currency",
+      "cells": {
+        "pages": {
+          "audit": true,
+          "rules": false
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": true,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": false
+        },
+        "platform": {
+          "audit": true,
+          "rules": true
+        },
+        "hosting_domain": {
+          "audit": false,
+          "rules": false
+        },
+        "definition_of_done": {
+          "audit": true,
+          "rules": false
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 8,
+      "vagueTotal": 11,
+      "missed": [
+        "subtle",
+        "clear",
+        "detailed"
+      ]
+    },
+    {
+      "n": 19,
+      "title": "Add Products to US TikTok Shop",
+      "cells": {
+        "pages": {
+          "audit": false,
+          "rules": false
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": true,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": false
+        },
+        "platform": {
+          "audit": true,
+          "rules": false
+        },
+        "hosting_domain": {
+          "audit": false,
+          "rules": false
+        },
+        "definition_of_done": {
+          "audit": true,
+          "rules": false
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 1,
+      "vagueTotal": 2,
+      "missed": [
+        "accurately"
+      ]
+    }
+  ]
+}

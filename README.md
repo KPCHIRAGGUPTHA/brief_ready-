@@ -116,7 +116,7 @@ The 20 requests are public Freelancer.com listings audited by hand for the Round
 
 Per decision, agreement ranges from 80% (content owner, definition of done) to 100% (deadline, platform, revisions).
 
-**Caveat:** the lexicon and patterns were tuned on these same 20 requests, so this is not an independent score. A held-out set is part of Round 3 (see `ROUND3.md`). The audit CSV has no budget column, so budget is not scored. The Round 1 PDF's 6.4/8 counted partial answers as gaps; the CSV comparison counts them as stated, which gives 5.8.
+**Caveat:** the lexicon and patterns were tuned on these same 20 requests, so this is not an independent score; see the held-out results below. The audit CSV has no budget column, so budget is not scored. The Round 1 PDF's 6.4/8 counted partial answers as gaps; the CSV comparison counts them as stated, which gives 5.8.
 
 ### Full pipeline vs the same audit (`npm run eval:llm`)
 
@@ -138,6 +138,31 @@ How to read this:
 - **The product's promise is the first two rows.** Both "false confirmations" carry verbatim quotes: #3 names the "MOTORS by StylemixThemes" theme (platform), and #19 spells out the final hand-off "all source files, login credentials, and a brief walkthrough" (definition of done). On review both look like misses in the hand audit rather than model errors, but they are counted as errors here.
 - **The pipeline is more cautious than the rules.** Its mention agreement is lower than the rules engine's 92% mainly because it leaves weak signals Unclear or Missing. For example, it marks content owner Unclear where the audit says nothing is stated, so a question gets asked. That costs agreement, but it never costs the user a wrong fact.
 - **Content owner and definition of done are the hardest decisions** (68% and 74% mention agreement). They are the focus of the Round 3 held-out evaluation.
+
+### Held-out set: 19 requests the system was never tuned on (`--set=heldout`)
+
+The scores above come from the same 20 requests the rules were tuned on. To check they hold up, 19 new Freelancer.com requests were picked by a fixed rule (newest first; the title must name a site, store, landing page, web app or portal; no fixes, marketing or migrations). They were labelled Y/P/N and the labels committed **before** BriefReady was run on them; the git history shows the order. Nothing was tuned on these results. The protocol is in [`tests/fixtures/heldout/README.md`](tests/fixtures/heldout/README.md).
+
+**Limitation:** the labels were made by Claude (the AI assistant that wrote the code), not by a person, so this set is held out from tuning but not independent of the developer's tools. A human-labelled set is in `ROUND3.md`.
+
+| Metric | Tuning set (20) | Held-out (19) |
+|---|---|---|
+| **Rules engine:** agreement with labels | 92% | 88% |
+| Rules engine: gap recall / gap precision | 93% / 96% | 94% / 89% |
+| Rules engine: vague-term recall | 100% | 76% |
+| **Full pipeline:** false confirmations | 2 / 108 | **1 / 87** |
+| Full pipeline: confirmed without a verified quote | 0 | **0** |
+| Full pipeline: open-gap recall | 95% | 94% |
+| Full pipeline: confirmed precision | 93% | 95% |
+| Full pipeline: mention / exact agreement | 86% / 76% | 88% / 83% |
+| Full pipeline: AI answers (rest fell back to rules-only) | 19 / 20 | 15 / 19 |
+
+What this shows:
+- **The core promise held on unseen data:** no Confirmed item without a verified quote, and one false confirmation in 87. That one (H14, a content-writing job) quotes "Write clear, compelling content for landing pages and product pages" as the feature scope, where the label said no features were stated. It is debatable, but it counts as an error.
+- **The vague-word list was over-fitted.** Vague-term recall fell from 100% to 76% (missed words include "essential", "smoothly", "compelling" and "fully automated"). These words are deliberately *not* added to the list, so the held-out score stays honest; widening the list is Round 3 work, to be measured on a fresh set.
+- **4 of 19 runs fell back to rules-only** because Gemini was overloaded during the run (HTTP 503s and slow responses on 10 Dec, late evening IST). The fallback worked as designed: those reviews stayed usable, with nothing Confirmed. AI metrics cover the 15 AI answers.
+
+Results: `eval-results/rules-eval-heldout.json`, `eval-results/llm-eval-heldout.json`.
 
 ### Spot checks
 
