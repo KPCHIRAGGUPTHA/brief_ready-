@@ -1,0 +1,1043 @@
+{
+  "summary": {
+    "model": "gemini-3.5-flash",
+    "modelsUsed": {
+      "gemini-2.5-flash": 17,
+      "gemini-3.5-flash": 1,
+      "gemini-3.5-flash-lite": 1
+    },
+    "requests": 20,
+    "fallbacks": 1,
+    "mentionAgreement": 0.8618421052631579,
+    "exactAgreement": 0.7631578947368421,
+    "openGapRecall": 0.95,
+    "confirmedPrecision": 0.9259259259259259,
+    "falseConfirmations": 2,
+    "auditNotStated": 108,
+    "confirmedWithVerifiedQuote": "134 / 134 items (+ confirmed decisions; unverified total: 0)",
+    "unverifiedConfirmed": 0,
+    "verifierDowngrades": 10,
+    "questionsRange": [
+      6,
+      8
+    ],
+    "latencyMs": {
+      "p50": 3346,
+      "p95": 10289,
+      "max": 15010
+    },
+    "date": "2026-12-10"
+  },
+  "perDecision": [
+    {
+      "id": "pages",
+      "mention": 16,
+      "exact": 15,
+      "openGaps": 16,
+      "openCaught": 16,
+      "auditN": 14,
+      "falseConfirmed": 0,
+      "confirmed": 2,
+      "confirmedOk": 2
+    },
+    {
+      "id": "features",
+      "mention": 18,
+      "exact": 11,
+      "openGaps": 2,
+      "openCaught": 1,
+      "auditN": 1,
+      "falseConfirmed": 0,
+      "confirmed": 12,
+      "confirmedOk": 12
+    },
+    {
+      "id": "content_owner",
+      "mention": 13,
+      "exact": 13,
+      "openGaps": 19,
+      "openCaught": 19,
+      "auditN": 17,
+      "falseConfirmed": 0,
+      "confirmed": 0,
+      "confirmedOk": 0
+    },
+    {
+      "id": "deadline",
+      "mention": 18,
+      "exact": 18,
+      "openGaps": 17,
+      "openCaught": 17,
+      "auditN": 17,
+      "falseConfirmed": 0,
+      "confirmed": 2,
+      "confirmedOk": 2
+    },
+    {
+      "id": "platform",
+      "mention": 15,
+      "exact": 12,
+      "openGaps": 10,
+      "openCaught": 9,
+      "auditN": 10,
+      "falseConfirmed": 1,
+      "confirmed": 7,
+      "confirmedOk": 6
+    },
+    {
+      "id": "hosting_domain",
+      "mention": 18,
+      "exact": 16,
+      "openGaps": 18,
+      "openCaught": 17,
+      "auditN": 17,
+      "falseConfirmed": 0,
+      "confirmed": 1,
+      "confirmedOk": 1
+    },
+    {
+      "id": "definition_of_done",
+      "mention": 14,
+      "exact": 12,
+      "openGaps": 19,
+      "openCaught": 16,
+      "auditN": 13,
+      "falseConfirmed": 1,
+      "confirmed": 3,
+      "confirmedOk": 2
+    },
+    {
+      "id": "revisions",
+      "mention": 19,
+      "exact": 19,
+      "openGaps": 19,
+      "openCaught": 19,
+      "auditN": 19,
+      "falseConfirmed": 0,
+      "confirmed": 0,
+      "confirmedOk": 0
+    }
+  ],
+  "results": [
+    {
+      "n": 1,
+      "title": "Full-stack business website",
+      "model": "gemini-2.5-flash",
+      "ms": 4362,
+      "degraded": false,
+      "downgraded": 2,
+      "confirmedItems": 10,
+      "unclearItems": 7,
+      "unverifiedConfirmed": 0,
+      "questions": 7,
+      "cells": {
+        "pages": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "U"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "U"
+        },
+        "deadline": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "platform": {
+          "audit": "Y",
+          "got": "U"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "N",
+          "got": "M"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 2,
+      "title": "Hostiko-style WordPress site",
+      "model": "gemini-2.5-flash",
+      "ms": 3878,
+      "degraded": false,
+      "downgraded": 1,
+      "confirmedItems": 6,
+      "unclearItems": 3,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "Y",
+          "got": "U"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "U"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "U"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "hosting_domain": {
+          "audit": "Y",
+          "got": "U"
+        },
+        "definition_of_done": {
+          "audit": "P",
+          "got": "U"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 3,
+      "title": "Classic car classifieds",
+      "model": "gemini-2.5-flash",
+      "ms": 4211,
+      "degraded": false,
+      "downgraded": 0,
+      "confirmedItems": 11,
+      "unclearItems": 0,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "M"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "content_owner": {
+          "audit": "P",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "N",
+          "got": "C"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "N",
+          "got": "M"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 4,
+      "title": "Trailer plan sales site",
+      "model": "gemini-3.5-flash",
+      "ms": 4380,
+      "degraded": false,
+      "downgraded": 0,
+      "confirmedItems": 3,
+      "unclearItems": 1,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "M"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "N",
+          "got": "M"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "N",
+          "got": "M"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 5,
+      "title": "Coffee roastery website",
+      "model": "gemini-2.5-flash",
+      "ms": 3797,
+      "degraded": false,
+      "downgraded": 1,
+      "confirmedItems": 8,
+      "unclearItems": 4,
+      "unverifiedConfirmed": 0,
+      "questions": 7,
+      "cells": {
+        "pages": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "platform": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "U"
+        },
+        "definition_of_done": {
+          "audit": "P",
+          "got": "C"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 6,
+      "title": "Student portfolio website",
+      "model": "gemini-2.5-flash",
+      "ms": 2481,
+      "degraded": false,
+      "downgraded": 0,
+      "confirmedItems": 5,
+      "unclearItems": 5,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "M"
+        },
+        "features": {
+          "audit": "N",
+          "got": "U"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "N",
+          "got": "M"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "N",
+          "got": "U"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 7,
+      "title": "Secure e-commerce backend",
+      "model": "gemini-2.5-flash",
+      "ms": 3346,
+      "degraded": false,
+      "downgraded": 0,
+      "confirmedItems": 7,
+      "unclearItems": 0,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "M"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "N",
+          "got": "M"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 8,
+      "title": "Fantasy draft platform",
+      "model": "gemini-2.5-flash",
+      "ms": 3132,
+      "degraded": false,
+      "downgraded": 2,
+      "confirmedItems": 8,
+      "unclearItems": 3,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "U"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "U"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "N",
+          "got": "M"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "P",
+          "got": "U"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 9,
+      "title": "Local services website",
+      "model": "gemini-2.5-flash",
+      "ms": 3109,
+      "degraded": false,
+      "downgraded": 0,
+      "confirmedItems": 5,
+      "unclearItems": 3,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "U"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "N",
+          "got": "U"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "P",
+          "got": "U"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 10,
+      "title": "Medical device website",
+      "model": "gemini-2.5-flash",
+      "ms": 2460,
+      "degraded": false,
+      "downgraded": 0,
+      "confirmedItems": 4,
+      "unclearItems": 1,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "M"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "N",
+          "got": "M"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "N",
+          "got": "M"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 11,
+      "title": "New online store",
+      "model": "gemini-2.5-flash",
+      "ms": 2873,
+      "degraded": false,
+      "downgraded": 1,
+      "confirmedItems": 5,
+      "unclearItems": 4,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "M"
+        },
+        "features": {
+          "audit": "P",
+          "got": "C"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "N",
+          "got": "U"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "N",
+          "got": "M"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 12,
+      "title": "Property listing website",
+      "model": "gemini-2.5-flash",
+      "ms": 3609,
+      "degraded": false,
+      "downgraded": 0,
+      "confirmedItems": 6,
+      "unclearItems": 5,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "M"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "U"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "N",
+          "got": "M"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "N",
+          "got": "U"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 13,
+      "title": "Nonprofit donation website",
+      "model": "gemini-3.5-flash-lite",
+      "ms": 2329,
+      "degraded": false,
+      "downgraded": 0,
+      "confirmedItems": 2,
+      "unclearItems": 3,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "M"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "P",
+          "got": "U"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 14,
+      "title": "Trekking trip website",
+      "model": "gemini-2.5-flash",
+      "ms": 2871,
+      "degraded": false,
+      "downgraded": 0,
+      "confirmedItems": 5,
+      "unclearItems": 3,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "P",
+          "got": "U"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "N",
+          "got": "U"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "N",
+          "got": "M"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 15,
+      "title": "Payload CMS digital store",
+      "model": "gemini-2.5-flash",
+      "ms": 2673,
+      "degraded": false,
+      "downgraded": 0,
+      "confirmedItems": 6,
+      "unclearItems": 1,
+      "unverifiedConfirmed": 0,
+      "questions": 7,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "M"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "N",
+          "got": "U"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 16,
+      "title": "SEO-friendly WordPress site",
+      "model": "gemini-2.5-flash",
+      "ms": 5572,
+      "degraded": false,
+      "downgraded": 0,
+      "confirmedItems": 3,
+      "unclearItems": 6,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "U"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "U"
+        },
+        "content_owner": {
+          "audit": "P",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "N",
+          "got": "U"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 17,
+      "title": "Clothing e-commerce site",
+      "model": "gemini-2.5-flash",
+      "ms": 10289,
+      "degraded": false,
+      "downgraded": 1,
+      "confirmedItems": 17,
+      "unclearItems": 5,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "M"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "U"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "Y",
+          "got": "U"
+        },
+        "hosting_domain": {
+          "audit": "P",
+          "got": "C"
+        },
+        "definition_of_done": {
+          "audit": "P",
+          "got": "C"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 18,
+      "title": "IT recruitment website",
+      "ms": 15010,
+      "degraded": true,
+      "reason": "timeout",
+      "downgraded": 0,
+      "confirmedItems": 0,
+      "unclearItems": 0,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "M"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "U"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "N",
+          "got": "M"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "N",
+          "got": "M"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 19,
+      "title": "Shop showcase website",
+      "model": "gemini-2.5-flash",
+      "ms": 6264,
+      "degraded": false,
+      "downgraded": 2,
+      "confirmedItems": 17,
+      "unclearItems": 11,
+      "unverifiedConfirmed": 0,
+      "questions": 8,
+      "cells": {
+        "pages": {
+          "audit": "P",
+          "got": "U"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "U"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "U"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "U"
+        },
+        "platform": {
+          "audit": "Y",
+          "got": "U"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "N",
+          "got": "C"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    },
+    {
+      "n": 20,
+      "title": "Solar kits store",
+      "model": "gemini-2.5-flash",
+      "ms": 2074,
+      "degraded": false,
+      "downgraded": 0,
+      "confirmedItems": 6,
+      "unclearItems": 0,
+      "unverifiedConfirmed": 0,
+      "questions": 6,
+      "cells": {
+        "pages": {
+          "audit": "N",
+          "got": "M"
+        },
+        "features": {
+          "audit": "Y",
+          "got": "C"
+        },
+        "content_owner": {
+          "audit": "N",
+          "got": "M"
+        },
+        "deadline": {
+          "audit": "N",
+          "got": "M"
+        },
+        "platform": {
+          "audit": "N",
+          "got": "M"
+        },
+        "hosting_domain": {
+          "audit": "N",
+          "got": "M"
+        },
+        "definition_of_done": {
+          "audit": "N",
+          "got": "M"
+        },
+        "revisions": {
+          "audit": "N",
+          "got": "M"
+        }
+      }
+    }
+  ]
+}

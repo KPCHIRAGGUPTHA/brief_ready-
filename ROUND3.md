@@ -33,13 +33,14 @@ Round 2 built the full core flow: paste, review, edit, copy. Round 3 builds on t
 
 ## 3. Measured reliability
 
-**Problem:** Round 2 measured the rules engine, but on the same 20 requests used to tune it, and the full AI pipeline was only spot-checked.
+**Problem:** Round 2 measured both the rules engine and the full pipeline (`npm run eval`, `npm run eval:llm`: 0 unverified confirmations, 2 of 108 false confirmations, 95% open-gap recall). But both were measured on the same 20 requests used to tune them. Content owner and definition of done remain the weakest decisions (68% and 74%).
 
 **What we'll build:**
-- **Full-pipeline accuracy, published:**
-  - Extend `npm run eval` to run the complete pipeline (rules + Gemini + verifier) on all 20 fixtures.
-  - Report per-decision precision and recall against the audit, the share of Confirmed items carrying a verified quote (target 100%), the verifier downgrade rate, the fallback rate and p50/p95 latency.
-  - Results go in the README.
+- **Full-pipeline accuracy, tracked:**
+  - Run `npm run eval:llm` across 3 runs per model to report the variance, not a single run.
+  - Add per-decision precision and recall to the README for every model in the fallback chain.
+  - Fail CI if unverified confirmations ever rise above 0.
+  - Do targeted prompt and rule work on content owner and definition of done.
 - **A held-out test set:** 20 new real requests audited *before* any tuning, so the scores mean something.
 - **Offline rules-only mode:** a switch that never calls the AI and works without network access, for sensitive requests. It already works as a fallback and becomes a deliberate choice.
 - **Accessibility audit (WCAG 2.2 AA):**

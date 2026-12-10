@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "eval": "tsx scripts/eval.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "eval:llm": "tsx scripts/eval-llm.ts"
   },
   "dependencies": {
     "@google/genai": "^3.9.0",
