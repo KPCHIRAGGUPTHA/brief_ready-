@@ -1,0 +1,51 @@
+# Round 3 plan: three major improvements
+
+Round 2 built the full core flow: paste, review, edit, copy. Round 3 builds on that foundation with three improvements. Each one closes a gap that Round 2 testing revealed.
+
+---
+
+## 1. Client reply loop with a version diff
+
+**Problem:** the job doesn't end when the questions go out. The client replies, often partly, and today the freelancer has to paste everything again and compare the results by eye.
+
+**What we'll build:**
+- A **"Paste client reply"** step on any review. The reply is analysed together with the original request, so every quote still points at real text: either the request or the reply.
+- A **version diff**: for each decision and item, show what changed between v1 and v2, for example *Deadline: Unclear "quickly" → Confirmed "15 January"*. Show it as a short change list plus a badge on each changed row.
+- Questions that have been answered drop off; the remaining questions are re-ordered by risk.
+- Versions are stored locally (v1, v2, v3…) under the same request hash, and the brief carries a version number.
+
+**Done when:** a request and a reply that answers 3 questions give a v2 in which exactly those 3 decisions move to Confirmed, each with a quote from the reply, and the diff lists them.
+
+---
+
+## 2. Project-type checklists
+
+**Problem:** the nine decisions fit websites. A mobile app, a logo or a content-writing job needs different questions (app stores and devices; file formats and usage rights; word counts and tone).
+
+**What we'll build:**
+- Detect the project type: **website, mobile app, branding/design, content writing**, or let the user pick it. Detection uses rules first and the model second, and shows the quote it relied on.
+- A **decision set per type** (for example, for a mobile app: platforms iOS/Android, store accounts, offline needs, backend owner) with its own risk-ordered question templates. The verifier and the "To be confirmed" rule apply unchanged.
+- Fixtures and audit rows for each new type, so every type has tests.
+
+**Done when:** each type has at least 5 audited real requests, and the eval shows its decision set beating the generic website set on those requests.
+
+---
+
+## 3. Measured reliability
+
+**Problem:** Round 2 measured the rules engine, but on the same 20 requests used to tune it, and the full AI pipeline was only spot-checked.
+
+**What we'll build:**
+- **Full-pipeline accuracy, published:**
+  - Extend `npm run eval` to run the complete pipeline (rules + Gemini + verifier) on all 20 fixtures.
+  - Report per-decision precision and recall against the audit, the share of Confirmed items carrying a verified quote (target 100%), the verifier downgrade rate, the fallback rate and p50/p95 latency.
+  - Results go in the README.
+- **A held-out test set:** 20 new real requests audited *before* any tuning, so the scores mean something.
+- **Offline rules-only mode:** a switch that never calls the AI and works without network access, for sensitive requests. It already works as a fallback and becomes a deliberate choice.
+- **Accessibility audit (WCAG 2.2 AA):**
+  - keyboard-only and screen-reader passes (NVDA)
+  - automated axe checks in CI
+  - contrast checks on the green and amber highlights
+  - every issue found is fixed or recorded
+
+**Done when:** the README shows full-pipeline results on both the tuning set and the held-out set, the offline switch has tests, and the accessibility checklist is complete with no open AA failures.
