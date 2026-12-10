@@ -215,13 +215,13 @@ export default function BriefReadyApp() {
     : null;
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:py-10">
+    <div className="theme-glass mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:py-10">
       <header className="mb-6">
-        <p className="text-sm font-semibold tracking-wide text-indigo-300">BriefReady</p>
-        <h1 className="mt-1 text-2xl font-bold text-white sm:text-3xl">
+        <p className="text-sm font-semibold tracking-wide text-indigo-700">BriefReady</p>
+        <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
           Know exactly what your client said, and what they didn&apos;t.
         </h1>
-        <p className="mt-2 max-w-3xl text-slate-300">
+        <p className="mt-2 max-w-3xl text-slate-600">
           Paste one project request. BriefReady separates <strong>Confirmed</strong> requirements (each backed by an
           exact quote, checked in code) from <strong>Unclear</strong> wording and <strong>Missing</strong> decisions,
           then drafts an editable brief, a checklist and questions for the client.
@@ -229,7 +229,7 @@ export default function BriefReadyApp() {
       </header>
 
       {!review && (
-        <section aria-labelledby="input-heading" className="card p-4 sm:p-6">
+        <section aria-labelledby="input-heading" className="card beam p-4 sm:p-6">
           <h2 id="input-heading" className="sr-only">Project request</h2>
           <label htmlFor="request" className="block text-sm font-medium text-slate-900">
             Paste one project request (chat message or email)
@@ -296,7 +296,7 @@ export default function BriefReadyApp() {
       {review && view && counts && (
         <div>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 ref={resultsRef} tabIndex={-1} className="text-lg font-semibold text-white outline-none">
+            <h2 ref={resultsRef} tabIndex={-1} className="text-lg font-semibold text-slate-900 outline-none">
               Review: {counts.confirmed} confirmed, {counts.unclear} unclear, {counts.missing} missing
             </h2>
             <div className="flex flex-wrap gap-2">
@@ -367,7 +367,7 @@ export default function BriefReadyApp() {
               <OriginalPanel text={analyzedText} marks={marks} active={active} />
             </div>
 
-            <section className="card" aria-label="Editable draft">
+            <section className="card beam" aria-label="Editable draft">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-2 pt-2 sm:px-4">
                 <div role="tablist" aria-label="Draft sections" className="flex flex-wrap gap-1">
                   {TABS.map((t) => (
@@ -414,7 +414,7 @@ export default function BriefReadyApp() {
         </div>
       )}
 
-      <footer className="mt-10 border-t border-white/15 pt-4 text-xs text-slate-300">
+      <footer className="mt-10 border-t border-slate-200 pt-4 text-xs text-slate-600">
         BriefReady never sends anything to your client: you copy and send. No accounts, no database.
         {review?.model && <> AI model: {review.model}.</>}
       </footer>

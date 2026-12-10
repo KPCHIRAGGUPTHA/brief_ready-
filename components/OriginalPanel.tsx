@@ -18,7 +18,7 @@ export function OriginalPanel({ text, marks, active }: { text: string; marks: Ma
   }, [active]);
 
   return (
-    <section aria-labelledby="original-heading" className="card flex flex-col">
+    <section aria-labelledby="original-heading" className="card beam flex flex-col" style={{ "--beam-delay": "-3.5s" } as React.CSSProperties}>
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200 px-4 py-3">
         <h2 id="original-heading" className="text-sm font-semibold text-slate-900">
           Original request
