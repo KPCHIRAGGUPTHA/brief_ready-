@@ -29,10 +29,21 @@ export const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
  */
 export const FALLBACK_GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
 
+/**
+ * Time one model may take before the next in the chain is tried. Without it a
+ * model that hangs (seen under load) uses up the whole 15 s budget and the
+ * fallbacks never run. The last model keeps whatever time is left.
+ */
+export const MODEL_ATTEMPT_MS = 9_000;
+
+class AttemptTimeout extends Error {
+  readonly status = "attempt-timeout";
+}
+
 /** Errors worth retrying on a different model: quota/rate limit and overload. */
 export function isRetryableOnOtherModel(e: unknown): boolean {
   const status = (e as { status?: number })?.status;
-  return status === 429 || status === 503;
+  return status === 429 || status === 503 || e instanceof AttemptTimeout;
 }
 
 /** GEMINI_MODEL may list several ids, comma-separated; the default and fallbacks are appended once. */
@@ -120,19 +131,26 @@ export class GeminiExtractor implements Extractor {
   readonly models: string[];
   private client: GoogleGenAI;
 
-  constructor(apiKey: string, models: string | string[] = DEFAULT_GEMINI_MODEL) {
+  constructor(
+    apiKey: string,
+    models: string | string[] = DEFAULT_GEMINI_MODEL,
+    private attemptMs = MODEL_ATTEMPT_MS,
+  ) {
     this.client = new GoogleGenAI({ apiKey });
     this.models = Array.isArray(models) ? models : [models];
     this.model = this.models[0];
   }
 
-  /** Tries each model in turn; moves on only for rate-limit/overload errors. */
+  /** Tries each model in turn; moves on only for rate-limit/overload errors or a slow model. */
   async extract(text: string, signal?: AbortSignal): Promise<Extraction> {
     let lastError: unknown;
-    for (const model of this.models) {
+    for (const [i, model] of this.models.entries()) {
       if (signal?.aborted) break;
+      const isLast = i === this.models.length - 1;
       try {
-        const raw = await this.extractWith(model, text, signal);
+        const raw = isLast
+          ? await this.extractWith(model, text, signal)
+          : await this.attempt(model, text, signal);
         return { ...raw, usedModel: model };
       } catch (e) {
         if (!isRetryableOnOtherModel(e)) throw e;
@@ -142,6 +160,28 @@ export class GeminiExtractor implements Extractor {
       }
     }
     throw lastError ?? new Error("Aborted");
+  }
+
+  /** One model call with its own time limit, still cancelled by the outer signal. */
+  private async attempt(model: string, text: string, signal?: AbortSignal): Promise<RawReview> {
+    const child = new AbortController();
+    const onAbort = () => child.abort();
+    signal?.addEventListener("abort", onAbort, { once: true });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      return await Promise.race([
+        this.extractWith(model, text, child.signal),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => {
+            child.abort();
+            reject(new AttemptTimeout(`${model} took longer than ${this.attemptMs} ms`));
+          }, this.attemptMs);
+        }),
+      ]);
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", onAbort);
+    }
   }
 
   private async extractWith(model: string, text: string, signal?: AbortSignal): Promise<RawReview> {

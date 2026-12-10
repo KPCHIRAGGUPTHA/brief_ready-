@@ -4,8 +4,8 @@ import { GeminiExtractor, modelChain, wrapRequest } from "@/lib/llm";
 const raw = { items: [], decisions: [], summary: "s" };
 const apiError = (status: number) => Object.assign(new Error("api"), { status });
 
-function withStub(models: string[], impl: (model: string) => Promise<unknown>) {
-  const ex = new GeminiExtractor("test-key", models);
+function withStub(models: string[], impl: (model: string) => Promise<unknown>, attemptMs?: number) {
+  const ex = new GeminiExtractor("test-key", models, attemptMs);
   const stub = vi.fn(impl);
   (ex as unknown as { extractWith: unknown }).extractWith = stub;
   return { ex, stub };
@@ -47,6 +47,26 @@ describe("GeminiExtractor fallback", () => {
       throw apiError(429);
     });
     await expect(ex.extract("text")).rejects.toMatchObject({ status: 429 });
+  });
+
+  it("moves on when a model hangs past its own time limit", async () => {
+    const { ex, stub } = withStub(
+      ["slow", "fast"],
+      (m) => (m === "slow" ? new Promise(() => {}) : Promise.resolve(raw)),
+      20,
+    );
+    const out = await ex.extract("text");
+    expect(out.usedModel).toBe("fast");
+    expect(stub).toHaveBeenCalledTimes(2);
+  });
+
+  it("gives the last model the remaining time instead of a per-model limit", async () => {
+    const { ex } = withStub(
+      ["only"],
+      () => new Promise((r) => setTimeout(() => r(raw), 60)),
+      20,
+    );
+    expect((await ex.extract("text")).usedModel).toBe("only");
   });
 
   it("stops when the request was aborted (timeout)", async () => {
