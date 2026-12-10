@@ -43,4 +43,17 @@ describe("buildQuestions", () => {
     d.pages = { status: "unclear", quote: "a few pages" };
     expect(buildQuestions(d)[0].text).toContain('"a few pages"');
   });
+
+  it("quotes the client's own wording for an unclear budget", () => {
+    const d = all("confirmed");
+    d.budget = { status: "unclear", quote: "around ₹25,000" };
+    expect(buildQuestions(d)[0].text).toContain('"around ₹25,000"');
+  });
+
+  it("does not ask about a vague term twice", () => {
+    const d = all("confirmed");
+    d.features = { status: "unclear", quote: "etc." };
+    const qs = buildQuestions(d, findVagueTerms("menu, gallery etc."));
+    expect(qs.filter((q) => q.text.includes('"etc."'))).toHaveLength(1);
+  });
 });

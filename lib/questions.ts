@@ -69,7 +69,16 @@ export function buildQuestions(decisions: Decisions, vagueTerms: VagueTerm[] = [
   }
   // 3. Content owner
   if (open(d.content_owner)) {
-    out.push(q("Who will provide the text, images and logo, and by when?", 1, "content_owner"));
+    const s = said(d.content_owner);
+    out.push(
+      q(
+        s
+          ? `You mentioned "${shortQuote(s)}". Who exactly will provide the text, images and logo, and by when?`
+          : "Who will provide the text, images and logo, and by when?",
+        1,
+        "content_owner",
+      ),
+    );
   }
   // 4. Definition of done (+ revisions)
   const dod = open(d.definition_of_done);
@@ -83,9 +92,12 @@ export function buildQuestions(decisions: Decisions, vagueTerms: VagueTerm[] = [
       ),
     );
   } else if (dod) {
+    const s = said(d.definition_of_done);
     out.push(
       q(
-        "How will we agree the work is finished? For example: which pages are live, which features are tested, and on which devices.",
+        s
+          ? `You mentioned "${shortQuote(s)}". How will we agree the work is finished? For example: which pages are live, which features are tested, and on which devices.`
+          : "How will we agree the work is finished? For example: which pages are live, which features are tested, and on which devices.",
         2,
         "definition_of_done",
       ),
@@ -93,7 +105,16 @@ export function buildQuestions(decisions: Decisions, vagueTerms: VagueTerm[] = [
   }
   // 5. Budget
   if (open(d.budget)) {
-    out.push(q("What budget have you set aside for this project?", 2, "budget"));
+    const s = said(d.budget);
+    out.push(
+      q(
+        s
+          ? `You mentioned "${shortQuote(s)}". Is that a fixed budget, and what does it need to cover?`
+          : "What budget have you set aside for this project?",
+        2,
+        "budget",
+      ),
+    );
   }
   // 6. Platform / hosting
   const pf = open(d.platform);
@@ -126,9 +147,12 @@ export function buildQuestions(decisions: Decisions, vagueTerms: VagueTerm[] = [
   }
 
   // 8. Vague wording, grouped by category, to fill remaining slots.
+  // Skip a vague term that an earlier question already quotes (avoids asking twice).
+  const asked = out.map((x) => x.text.toLowerCase()).join("\n");
   const byCat = new Map<VagueCategory, string[]>();
   for (const v of vagueTerms) {
     if (v.category === "time" && out.some((x) => x.relatesTo === "deadline")) continue;
+    if (asked.includes(`"${v.term.toLowerCase()}"`)) continue;
     const list = byCat.get(v.category) ?? [];
     const t = v.term.toLowerCase();
     if (!list.includes(t)) list.push(t);
