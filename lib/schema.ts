@@ -96,7 +96,11 @@ export const ReviewSchema = z.object({
   questions: z.array(QuestionSchema),
   summary: z.string(),
   degraded: z.boolean(),
+  /** Why the AI step was skipped: no API key, an error, or the 15 s timeout. */
+  degradedReason: z.enum(["no_key", "error", "timeout"]).optional(),
   model: z.string().optional(),
+  /** How many model claims the quote verifier downgraded. */
+  verifier: z.object({ downgraded: z.number().int() }).optional(),
 });
 export type Review = z.infer<typeof ReviewSchema>;
 

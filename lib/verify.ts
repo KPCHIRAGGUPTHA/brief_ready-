@@ -136,7 +136,7 @@ export interface VerifyResult {
   items: Item[];
   decisions: Record<DecisionId, DecisionState>;
   /** How many model claims the verifier changed — shown in the UI and README. */
-  stats: { downgraded: number; dropped: number };
+  stats: { downgraded: number };
 }
 
 export function verifyReview(
@@ -145,7 +145,7 @@ export function verifyReview(
   ruleSignals?: Record<DecisionId, DecisionSignal>,
 ): VerifyResult {
   const T = normalise(text);
-  const stats = { downgraded: 0, dropped: 0 };
+  const stats = { downgraded: 0 };
 
   const items: Item[] = raw.items.map((r, i) => {
     const loc = locateQuote(text, r.quote, T);
