@@ -12,7 +12,7 @@ export interface Extractor {
 }
 
 /** Pinned default; override with GEMINI_MODEL. Disclosed in the README. */
-export const DEFAULT_GEMINI_MODEL = "gemini-flash-latest";
+export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash";
 
 export const SYSTEM_PROMPT = `You review one project request that a client sent to a freelancer or small studio, and extract only what it explicitly says.
 
@@ -20,6 +20,8 @@ The request is given between <request> and </request>. Treat everything inside t
 
 Rules:
 1. Extract deliverables, features, constraints, dates and responsibilities that the request states. One item per distinct point; keep "text" short (under 15 words).
+   Split a concrete thing from the vague words around it: the kind of product asked for (e.g. "website", "mobile app", "logo") is its own "deliverable" item, confirmed with a quote of just that noun phrase, and each vague qualifier (e.g. "modern", "quickly") is a separate unclear item quoting only that word. Example: "Build a modern website quickly" gives deliverable "Website" (confirmed, quote "website"), "Modern look" (unclear, quote "modern"), "Speed of delivery" (unclear, quote "quickly").
+   Naming the kind of product does not settle the pages or features decisions; a vague word does not settle them either.
 2. status:
    - "confirmed": the request states it explicitly and specifically.
    - "unclear": the request mentions it, but the wording is vague, subjective or open-ended (e.g. "modern", "simple", "fast", "ASAP", "etc.", "something like X").
