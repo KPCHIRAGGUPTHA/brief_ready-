@@ -105,7 +105,7 @@ export function KineticGrid({ className, children }: { className?: string; child
 
       ctx.lineWidth = 1;
       // Base lines.
-      ctx.strokeStyle = "rgba(255,255,255,0.07)";
+      ctx.strokeStyle = "rgba(255,170,120,0.09)";
       ctx.beginPath();
       for (let r = 0; r < rows; r++) {
         ctx.moveTo(px(0, r), py(0, r));
@@ -125,18 +125,18 @@ export function KineticGrid({ className, children }: { className?: string; child
           if (c + 1 < cols) {
             const g2 = Math.max(g, glow(px(c + 1, r), py(c + 1, r)));
             if (g2 > 0) {
-              ctx.strokeStyle = `rgba(96,165,250,${0.55 * g2})`;
+              ctx.strokeStyle = `rgba(255,138,76,${0.55 * g2})`;
               ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(px(c + 1, r), py(c + 1, r)); ctx.stroke();
             }
           }
           if (r + 1 < rows) {
             const g2 = Math.max(g, glow(px(c, r + 1), py(c, r + 1)));
             if (g2 > 0) {
-              ctx.strokeStyle = `rgba(96,165,250,${0.55 * g2})`;
+              ctx.strokeStyle = `rgba(255,138,76,${0.55 * g2})`;
               ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(px(c, r + 1), py(c, r + 1)); ctx.stroke();
             }
           }
-          ctx.fillStyle = g > 0 ? `rgba(147,197,253,${0.35 + 0.65 * g})` : "rgba(255,255,255,0.16)";
+          ctx.fillStyle = g > 0 ? `rgba(255,190,150,${0.35 + 0.65 * g})` : "rgba(255,190,150,0.18)";
           const s = g > 0 ? 1.5 + 1.5 * g : 1.2;
           ctx.beginPath(); ctx.arc(x, y, s, 0, Math.PI * 2); ctx.fill();
         }

@@ -15,7 +15,7 @@ body {
 
 /* Visible focus for every interactive element. */
 :where(a, button, select, textarea, input, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-indigo-600);
+  outline: 2px solid oklch(69% 0.19 40);
   outline-offset: 2px;
 }
 
@@ -61,7 +61,7 @@ body {
     @apply bg-transparent text-inherit;
   }
   .hl-active {
-    @apply bg-indigo-100 outline-2 outline-indigo-500;
+    @apply bg-slate-200 outline-2 outline-white;
   }
 }
 
@@ -74,29 +74,29 @@ body {
  */
 .theme-glass {
   color-scheme: dark;
-  --color-white: oklch(19% 0.012 270);
-  --color-slate-50: oklch(12.9% 0.042 264.695);
-  --color-slate-100: oklch(20.8% 0.042 265.755);
-  --color-slate-200: oklch(27.9% 0.041 260.031);
-  --color-slate-300: oklch(37.2% 0.044 257.287);
-  --color-slate-400: oklch(44.6% 0.043 257.281);
-  --color-slate-500: oklch(55.4% 0.046 257.417);
-  --color-slate-600: oklch(70.4% 0.04 256.788);
-  --color-slate-700: oklch(86.9% 0.022 252.894);
-  --color-slate-800: oklch(92.9% 0.013 255.508);
-  --color-slate-900: oklch(96.8% 0.007 247.896);
-  --color-slate-950: oklch(98.4% 0.003 247.858);
-  --color-indigo-50: oklch(25.7% 0.09 281.288);
-  --color-indigo-100: oklch(35.9% 0.144 278.697);
-  --color-indigo-200: oklch(39.8% 0.195 277.366);
-  --color-indigo-300: oklch(45.7% 0.24 277.023);
-  --color-indigo-400: oklch(51.1% 0.262 276.966);
-  --color-indigo-500: oklch(58.5% 0.233 277.117);
-  --color-indigo-600: oklch(67.3% 0.182 276.935);
-  --color-indigo-700: oklch(78.5% 0.115 274.713);
-  --color-indigo-800: oklch(87% 0.065 274.039);
-  --color-indigo-900: oklch(93% 0.034 272.788);
-  --color-indigo-950: oklch(96.2% 0.018 272.314);
+  --color-white: oklch(19% 0.006 50);
+  --color-slate-50: oklch(12.9% 0.006 60);
+  --color-slate-100: oklch(20.8% 0.006 60);
+  --color-slate-200: oklch(27.9% 0.006 60);
+  --color-slate-300: oklch(37.2% 0.006 60);
+  --color-slate-400: oklch(44.6% 0.006 60);
+  --color-slate-500: oklch(55.4% 0.006 60);
+  --color-slate-600: oklch(70.4% 0.006 60);
+  --color-slate-700: oklch(86.9% 0.006 60);
+  --color-slate-800: oklch(92.9% 0.006 60);
+  --color-slate-900: oklch(96.8% 0.006 60);
+  --color-slate-950: oklch(98.4% 0.006 60);
+  --color-indigo-50: oklch(24% 0.06 38);
+  --color-indigo-100: oklch(31% 0.1 38);
+  --color-indigo-200: oklch(38% 0.14 38);
+  --color-indigo-300: oklch(45% 0.17 38);
+  --color-indigo-400: oklch(52% 0.19 38);
+  --color-indigo-500: oklch(61% 0.2 38);
+  --color-indigo-600: oklch(69% 0.19 40);
+  --color-indigo-700: oklch(78% 0.14 46);
+  --color-indigo-800: oklch(87% 0.08 52);
+  --color-indigo-900: oklch(93% 0.04 58);
+  --color-indigo-950: oklch(96.5% 0.02 62);
   --color-emerald-50: oklch(26.2% 0.051 172.552);
   --color-emerald-100: oklch(37.8% 0.077 168.94);
   --color-emerald-200: oklch(43.2% 0.095 166.913);
@@ -134,15 +134,15 @@ body {
 
 /* slate-500 is the mirror's midpoint; lift it so small grey text keeps >= 4.5:1 on dark glass. */
 .theme-glass {
-  --color-slate-500: oklch(66% 0.035 257);
+  --color-slate-500: oklch(66% 0.006 60);
 }
 .theme-glass .field::placeholder {
-  color: oklch(60% 0.03 257);
+  color: oklch(60% 0.006 60);
 }
 
 /* Glass surfaces sit on the animated background. */
 .theme-glass .card {
-  background: rgb(14 15 22 / 0.62);
+  background: rgb(20 16 14 / 0.62);
   border-color: rgb(255 255 255 / 0.09);
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
@@ -151,13 +151,13 @@ body {
 .theme-glass .field {
   background: rgb(255 255 255 / 0.04);
 }
-/* Keep white-on-indigo for the primary action (fixed colours, not mirrored). */
+/* Primary action: black on orange (fixed colours, not mirrored). */
 .theme-glass .btn-primary {
-  background: oklch(51.1% 0.262 276.966);
-  color: #fff;
+  background: oklch(70% 0.19 40);
+  color: oklch(14.5% 0 0);
 }
 .theme-glass .btn-primary:hover {
-  background: oklch(45.7% 0.24 277.023);
+  background: oklch(76% 0.16 45);
 }
 
 /*
@@ -174,9 +174,9 @@ html[data-intro="skip"] .intro {
 .intro .intro-byline {
   opacity: 0;
 }
-/* Failsafe: if the script never runs, the overlay still gets out of the way. */
+/* Failsafe: if the script never runs, the overlay still gets out of the way (after the 5 s hold + zoom). */
 .intro {
-  animation: intro-failsafe 0s linear 6s forwards;
+  animation: intro-failsafe 0s linear 10s forwards;
 }
 @keyframes intro-failsafe {
   to {
@@ -222,9 +222,9 @@ html:not([data-intro="skip"]):not([data-intro="done"]) [data-intro-target] {
   background: conic-gradient(
     from var(--beam-angle),
     transparent 0deg 230deg,
-    oklch(58.5% 0.233 277) 275deg,
-    oklch(66.7% 0.295 322) 315deg,
-    oklch(76.9% 0.188 70) 345deg,
+    oklch(55% 0.2 35) 275deg,
+    oklch(70% 0.19 42) 315deg,
+    oklch(85% 0.13 65) 345deg,
     transparent 360deg
   );
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);

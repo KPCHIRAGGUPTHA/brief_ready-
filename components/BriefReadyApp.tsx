@@ -264,7 +264,7 @@ export default function BriefReadyApp() {
       </header>
 
       {!review && resumable && (
-        <p className="banner mb-4 border-indigo-200 bg-indigo-50 text-indigo-900">
+        <p className="banner mb-4 border-indigo-300 bg-slate-50 text-slate-800">
           <Info className="mt-0.5 shrink-0" />
           <span>
             You have a saved review in this browser from{" "}
@@ -381,7 +381,7 @@ export default function BriefReadyApp() {
           </div>
 
           <div className="mb-4 space-y-2">
-            <p className="banner border-indigo-200 bg-indigo-50 text-indigo-900">
+            <p className="banner border-indigo-300 bg-slate-50 text-slate-800">
               <Info className="mt-0.5 shrink-0" />
               <span>
                 <strong>Draft: review before sending.</strong> Confirmed points carry an exact quote from the request;
@@ -445,7 +445,7 @@ export default function BriefReadyApp() {
                 <div
                   role="tablist"
                   aria-label="Draft sections"
-                  className="-mx-2 flex max-w-full gap-1 overflow-x-auto px-2 sm:mx-0 sm:px-0"
+                  className="-mx-2 flex max-w-full gap-1 overflow-x-auto overflow-y-hidden px-2 sm:mx-0 sm:px-0"
                 >
                   {TABS.map((t) => (
                     <button
