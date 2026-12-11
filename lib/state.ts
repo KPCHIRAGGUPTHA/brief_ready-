@@ -74,6 +74,34 @@ export interface Derived {
   questionsEdited: boolean;
 }
 
+/**
+ * Groups vague-term flags with the Unclear row whose quote contains them, so the
+ * same words are not listed twice ("clean" as an Unclear item and again as a
+ * vague flag). Items are matched before decisions; each flag joins at most one
+ * row. Flags inside no Unclear row stay standalone.
+ */
+export function groupVague(view: Pick<Derived, "items" | "decisions" | "vague">): {
+  byRow: Record<string, Review["vagueTerms"]>;
+  standalone: Review["vagueTerms"];
+} {
+  const rows: { key: string; start: number; end: number }[] = [];
+  for (const i of view.items) {
+    if (i.status === "unclear" && i.start !== undefined && i.end !== undefined) rows.push({ key: `item:${i.id}`, start: i.start, end: i.end });
+  }
+  for (const id of DECISION_IDS) {
+    const d = view.decisions[id];
+    if (d.status === "unclear" && d.start !== undefined && d.end !== undefined) rows.push({ key: `decision:${id}`, start: d.start, end: d.end });
+  }
+  const byRow: Record<string, Review["vagueTerms"]> = {};
+  const standalone: Review["vagueTerms"] = [];
+  for (const v of view.vague) {
+    const row = rows.find((r) => r.start <= v.start && v.end <= r.end);
+    if (row) (byRow[row.key] ??= []).push(v);
+    else standalone.push(v);
+  }
+  return { byRow, standalone };
+}
+
 export function derive(review: Review, o: Overrides): Derived {
   const items = review.items.map((i) => {
     const s = o.itemStatus[i.id];

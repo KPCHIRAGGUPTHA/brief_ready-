@@ -11,7 +11,7 @@ import {
 } from "@/lib/markdown";
 import { SAMPLES } from "@/lib/samples";
 import { DECISION_IDS, ReviewSchema, type Review } from "@/lib/schema";
-import { derive, emptyOverrides, reducer, type Action, type Overrides } from "@/lib/state";
+import { derive, emptyOverrides, groupVague, reducer, type Action, type Overrides } from "@/lib/state";
 import * as storage from "@/lib/storage";
 import { CopyButton } from "./CopyButton";
 import { AlertTriangle, Download, Info, Shield, Spinner } from "./Icons";
@@ -240,7 +240,8 @@ export default function BriefReadyApp() {
         confirmed: view.items.filter((i) => i.status === "confirmed").length +
           DECISION_IDS.filter((id) => view.decisions[id].status === "confirmed").length,
         unclear: view.items.filter((i) => i.status === "unclear").length +
-          DECISION_IDS.filter((id) => view.decisions[id].status === "unclear").length + view.vague.length,
+          DECISION_IDS.filter((id) => view.decisions[id].status === "unclear").length +
+          groupVague(view).standalone.length,
         missing: view.items.filter((i) => i.status === "missing").length +
           DECISION_IDS.filter((id) => view.decisions[id].status === "missing").length,
       }
@@ -439,7 +440,11 @@ export default function BriefReadyApp() {
 
             <section className="card beam" aria-label="Editable draft">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-2 pt-2 sm:px-4">
-                <div role="tablist" aria-label="Draft sections" className="flex flex-wrap gap-1">
+                <div
+                  role="tablist"
+                  aria-label="Draft sections"
+                  className="-mx-2 flex max-w-full gap-1 overflow-x-auto px-2 sm:mx-0 sm:px-0"
+                >
                   {TABS.map((t) => (
                     <button
                       key={t.id}

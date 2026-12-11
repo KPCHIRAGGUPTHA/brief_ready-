@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { analyze } from "@/lib/pipeline";
-import { derive, emptyOverrides, reducer, vagueKey } from "@/lib/state";
+import { derive, emptyOverrides, groupVague, reducer, vagueKey } from "@/lib/state";
 import type { Review } from "@/lib/schema";
 
 const base = async (): Promise<Review> => ({
@@ -41,5 +41,23 @@ describe("derive + reducer", () => {
     v = derive(r, o);
     expect(v.questionsEdited).toBe(false);
     expect(v.brief.budget).toBe("To be confirmed");
+  });
+});
+
+describe("groupVague", () => {
+  it("shows a vague flag inside an Unclear item's quote on that row, not as a second row", async () => {
+    const r = await base(); // item-1 is Unclear and quotes "Build a modern website" (0–22)
+    const { byRow, standalone } = groupVague(derive(r, emptyOverrides()));
+    expect(byRow["item:item-1"].map((v) => v.term)).toEqual(["modern"]);
+    // "quickly" sits in no Unclear row, so it keeps its own row.
+    expect(standalone.map((v) => v.term)).toEqual(["quickly"]);
+  });
+
+  it("makes a flag standalone again when its row is relabelled away from Unclear", async () => {
+    const r = await base();
+    const o = reducer(emptyOverrides(), { type: "relabelItem", id: "item-1", status: "confirmed" });
+    const { byRow, standalone } = groupVague(derive(r, o));
+    expect(byRow["item:item-1"]).toBeUndefined();
+    expect(standalone.map((v) => v.term)).toEqual(["modern", "quickly"]);
   });
 });

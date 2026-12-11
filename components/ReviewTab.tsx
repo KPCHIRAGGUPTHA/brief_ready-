@@ -1,8 +1,8 @@
 "use client";
 
-import type { Dispatch } from "react";
+import type { Dispatch, ReactNode } from "react";
 import { DECISION_IDS, DECISION_LABELS, type DecisionId, type Status, type VagueTerm } from "@/lib/schema";
-import { vagueKey, type Action, type Derived } from "@/lib/state";
+import { groupVague, vagueKey, type Action, type Derived } from "@/lib/state";
 import { X } from "./Icons";
 import type { Span } from "./OriginalPanel";
 import { STATUS_META, StatusBadge } from "./StatusBadge";
@@ -25,7 +25,7 @@ interface Props {
 
 function RelabelSelect({ value, onChange, label }: { value: Status; onChange: (s: Status) => void; label: string }) {
   return (
-    <label className="shrink-0">
+    <label className="ml-auto shrink-0 sm:order-last">
       <span className="sr-only">Change label for {label}</span>
       <select
         className="rounded-md border border-slate-300 bg-white px-1.5 py-1 text-xs text-slate-700"
@@ -40,6 +40,33 @@ function RelabelSelect({ value, onChange, label }: { value: Status; onChange: (s
   );
 }
 
+function DismissButton({ v, dispatch }: { v: VagueTerm; dispatch: Dispatch<Action> }) {
+  return (
+    <button
+      type="button"
+      className="btn-ghost shrink-0"
+      onClick={() => dispatch({ type: "dismiss", key: vagueKey(v) })}
+      aria-label={`Dismiss flag for "${v.term}"`}
+      title="Not vague here: dismiss this flag"
+    >
+      <X /> Dismiss
+    </button>
+  );
+}
+
+/** A vague-wording flag shown inside the Unclear row whose quote contains it. */
+function VagueFlag({ v, dispatch }: { v: VagueTerm; dispatch: Dispatch<Action> }) {
+  return (
+    <div className="mt-2 flex flex-wrap items-start gap-x-2 gap-y-1 rounded-md border border-amber-200 bg-amber-50/40 px-2 py-1.5">
+      <p className="min-w-0 flex-1 text-xs text-slate-700">
+        <span className="font-medium text-slate-900">Vague wording “{v.term}”</span>{" "}
+        <span className="text-slate-600">· {CATEGORY_LABEL[v.category]} (ISO 29148).</span> {v.reason}
+      </p>
+      <DismissButton v={v} dispatch={dispatch} />
+    </div>
+  );
+}
+
 function Row({
   status,
   title,
@@ -48,16 +75,20 @@ function Row({
   userSet,
   span,
   setActive,
-  onRelabel,
+  control,
+  children,
+  className = "border-slate-200 bg-white hover:border-slate-300",
 }: {
   status: Status;
-  title: string;
+  title: ReactNode;
   quote?: string;
   reason?: string;
-  userSet: boolean;
+  userSet?: boolean;
   span?: Span;
   setActive: (s: Span | null) => void;
-  onRelabel: (s: Status) => void;
+  control: ReactNode;
+  children?: ReactNode;
+  className?: string;
 }) {
   const hasSpan = span && span.start < span.end;
   return (
@@ -67,12 +98,14 @@ function Row({
       onMouseLeave={() => setActive(null)}
       onFocus={() => hasSpan && setActive(span)}
       onBlur={() => setActive(null)}
-      className="group rounded-lg border border-slate-200 bg-white p-3 outline-none hover:border-slate-300 focus-visible:ring-2 focus-visible:ring-indigo-500"
+      className={`group rounded-lg border p-3 outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${className}`}
     >
-      <div className="flex items-start gap-2">
+      {/* Phone: badge and control on one line, text full width below. sm+: one row. */}
+      <div className="flex flex-wrap items-start gap-2 sm:flex-nowrap">
         <StatusBadge status={status} />
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium text-slate-900">
+        {control}
+        <div className="min-w-0 basis-full sm:flex-1 sm:basis-auto">
+          <p className="text-sm font-medium break-words text-slate-900">
             {title}
             {userSet && <span className="ml-2 text-xs font-normal text-indigo-700">(label set by you)</span>}
           </p>
@@ -82,8 +115,8 @@ function Row({
             </p>
           )}
           {reason && <p className="mt-1 text-xs text-slate-600">{reason}</p>}
+          {children}
         </div>
-        <RelabelSelect value={status} onChange={onRelabel} label={title} />
       </div>
     </li>
   );
@@ -91,19 +124,23 @@ function Row({
 
 export function ReviewTab({ view, dispatch, setActive, summary, dismissedCount }: Props) {
   const groups: Status[] = ["confirmed", "unclear", "missing"];
+  const { byRow, standalone } = groupVague(view);
+  const flags = (key: string) => byRow[key]?.map((v) => <VagueFlag key={vagueKey(v)} v={v} dispatch={dispatch} />);
   return (
     <div className="space-y-6">
       {summary && (
         <p className="text-sm text-slate-700">
-          <span className="font-medium text-slate-900">Summary: </span>
+          <span className="font-medium text-slate-900">AI summary: </span>
           {summary}
-          <span className="ml-1 text-xs text-slate-500">(AI wording; the quotes below are the evidence)</span>
+          <span className="ml-1 text-xs text-slate-500">
+            (not evidence: only the quoted points below count as Confirmed)
+          </span>
         </p>
       )}
       {groups.map((status) => {
         const items = view.items.filter((i) => i.status === status);
         const decisions = DECISION_IDS.filter((id) => view.decisions[id].status === status);
-        const vague = status === "unclear" ? view.vague : [];
+        const vague = status === "unclear" ? standalone : [];
         const count = items.length + decisions.length + vague.length;
         const { Icon, label } = STATUS_META[status];
         return (
@@ -131,57 +168,60 @@ export function ReviewTab({ view, dispatch, setActive, summary, dismissedCount }
                     userSet={i.userSet}
                     span={i.start !== undefined && i.end !== undefined ? { start: i.start, end: i.end } : undefined}
                     setActive={setActive}
-                    onRelabel={(s) => dispatch({ type: "relabelItem", id: i.id, status: s })}
-                  />
+                    control={
+                      <RelabelSelect
+                        value={i.status}
+                        label={i.text}
+                        onChange={(s) => dispatch({ type: "relabelItem", id: i.id, status: s })}
+                      />
+                    }
+                  >
+                    {flags(`item:${i.id}`)}
+                  </Row>
                 ))}
                 {decisions.map((id: DecisionId) => {
                   const d = view.decisions[id];
+                  const title = `Decision: ${DECISION_LABELS[id]}`;
                   return (
                     <Row
                       key={id}
                       status={d.status}
-                      title={`Decision: ${DECISION_LABELS[id]}`}
+                      title={title}
                       quote={d.quote}
                       reason={d.note}
                       userSet={d.userSet}
                       span={d.start !== undefined && d.end !== undefined ? { start: d.start, end: d.end } : undefined}
                       setActive={setActive}
-                      onRelabel={(s) => dispatch({ type: "relabelDecision", id, status: s })}
-                    />
+                      control={
+                        <RelabelSelect
+                          value={d.status}
+                          label={title}
+                          onChange={(s) => dispatch({ type: "relabelDecision", id, status: s })}
+                        />
+                      }
+                    >
+                      {flags(`decision:${id}`)}
+                    </Row>
                   );
                 })}
                 {vague.map((v) => (
-                  <li
+                  <Row
                     key={vagueKey(v)}
-                    tabIndex={0}
-                    onMouseEnter={() => setActive(v)}
-                    onMouseLeave={() => setActive(null)}
-                    onFocus={() => setActive(v)}
-                    onBlur={() => setActive(null)}
-                    className="rounded-lg border border-amber-200 bg-amber-50/40 p-3 outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-                  >
-                    <div className="flex items-start gap-2">
-                      <StatusBadge status="unclear" />
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium text-slate-900">
-                          Vague wording <span className="quote-chip">“{v.term}”</span>
-                          <span className="ml-2 text-xs font-normal text-slate-600">
-                            {CATEGORY_LABEL[v.category]} (ISO 29148)
-                          </span>
-                        </p>
-                        <p className="mt-1 text-xs text-slate-600">{v.reason}</p>
-                      </div>
-                      <button
-                        type="button"
-                        className="btn-ghost shrink-0"
-                        onClick={() => dispatch({ type: "dismiss", key: vagueKey(v) })}
-                        aria-label={`Dismiss flag for "${v.term}"`}
-                        title="Not vague here: dismiss this flag"
-                      >
-                        <X /> Dismiss
-                      </button>
-                    </div>
-                  </li>
+                    status="unclear"
+                    title={
+                      <>
+                        Vague wording <span className="quote-chip">“{v.term}”</span>
+                        <span className="ml-2 text-xs font-normal text-slate-600">
+                          {CATEGORY_LABEL[v.category]} (ISO 29148)
+                        </span>
+                      </>
+                    }
+                    reason={v.reason}
+                    span={v}
+                    setActive={setActive}
+                    control={<span className="ml-auto sm:order-last"><DismissButton v={v} dispatch={dispatch} /></span>}
+                    className="border-amber-200 bg-amber-50/40"
+                  />
                 ))}
               </ul>
             )}
