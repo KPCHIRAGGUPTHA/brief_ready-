@@ -15,7 +15,7 @@ import { useEffect, useRef, useState } from "react";
 
 export const INTRO_KEY = "briefready:intro-seen";
 const ACCENT = "#ff4d2e";
-const HOLD_MS = 1300; // time the full-size wordmark stays before zooming out
+const HOLD_MS = 5000; // time the full-size wordmark stays before zooming out
 const ZOOM_MS = 850;
 
 export function Intro() {
