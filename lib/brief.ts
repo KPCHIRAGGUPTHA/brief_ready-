@@ -5,6 +5,8 @@
 import type { DecisionId, DecisionState, Item } from "./schema";
 
 export const TBC = "To be confirmed";
+/** Added to a filled field whose decision is still Unclear, so partial facts don't read as settled. */
+export const PARTLY = "(Partly stated: the rest is to be confirmed with the client)";
 
 export const BRIEF_FIELDS = [
   { key: "project", label: "Project" },
@@ -50,14 +52,15 @@ export function buildBrief(items: Item[], decisions: Record<DecisionId, Decision
       ...linked.map((i) => i.text),
       ...extra,
     ]);
-    return vals.length ? bullets(vals) : TBC;
+    return vals.length ? withPartly(bullets(vals), id) : TBC;
   };
+  const withPartly = (v: string, id: DecisionId) => (decisions[id]?.status === "unclear" ? `${v}\n${PARTLY}` : v);
 
   return {
     project: deliverables[0] ?? TBC,
     deliverables: deliverables.length ? bullets(deliverables) : TBC,
     pages: forDecision("pages"),
-    features: features.length ? bullets(features) : forDecision("features"),
+    features: features.length ? withPartly(bullets(features), "features") : forDecision("features"),
     content_owner: forDecision("content_owner"),
     deadline: forDecision("deadline"),
     budget: forDecision("budget"),

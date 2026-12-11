@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildBrief, buildChecklist, TBC } from "@/lib/brief";
+import { buildBrief, buildChecklist, PARTLY, TBC } from "@/lib/brief";
 import { DECISION_IDS, type DecisionId, type DecisionState, type Item } from "@/lib/schema";
 
 const decisions = (over: Partial<Record<DecisionId, DecisionState>> = {}) =>
@@ -32,6 +32,14 @@ describe("buildBrief", () => {
       decisions({ deadline: { status: "confirmed", quote: "launch by 15 January" } }),
     );
     expect(b.deadline).toBe("launch by 15 January");
+  });
+
+  it("marks a filled field as partly stated while its decision is still unclear", () => {
+    const owner: Item = { id: "c", kind: "responsibility", text: "Client sends photos", status: "confirmed", quote: "I'll send you photos", decision: "content_owner" };
+    const b = buildBrief([owner], decisions({ content_owner: { status: "unclear", quote: "I don't have any text written yet" } }));
+    expect(b.content_owner).toBe(`Client sends photos\n${PARTLY}`);
+    const settled = buildBrief([owner], decisions({ content_owner: { status: "confirmed", quote: "I'll send you photos" } }));
+    expect(settled.content_owner).not.toContain(PARTLY);
   });
 
   it("shows To be confirmed everywhere when nothing is confirmed", () => {
