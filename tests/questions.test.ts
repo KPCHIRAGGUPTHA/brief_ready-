@@ -31,6 +31,13 @@ describe("buildQuestions", () => {
     expect(qs.some((q) => q.relatesTo === "vague:subjective")).toBe(true);
   });
 
+  it("quotes vague terms in the client's own spelling", () => {
+    const qs = buildQuestions(all("confirmed"), findVagueTerms("Launch by 15 January, so ASAP please"));
+    const text = qs.map((q) => q.text).join(" ");
+    expect(text).toContain('"ASAP"');
+    expect(text).not.toContain('"asap"');
+  });
+
   it("asks nothing about confirmed decisions", () => {
     const d = all("confirmed");
     d.budget = { status: "missing" };

@@ -154,8 +154,9 @@ export function buildQuestions(decisions: Decisions, vagueTerms: VagueTerm[] = [
     if (v.category === "time" && out.some((x) => x.relatesTo === "deadline")) continue;
     if (asked.includes(`"${v.term.toLowerCase()}"`)) continue;
     const list = byCat.get(v.category) ?? [];
-    const t = v.term.toLowerCase();
-    if (!list.includes(t)) list.push(t);
+    // Quote the client's own spelling ("ASAP", not "asap"); de-duplicate ignoring case.
+    const t = v.term;
+    if (!list.some((x) => x.toLowerCase() === t.toLowerCase())) list.push(t);
     byCat.set(v.category, list);
   }
   const list = (terms: string[]) => terms.slice(0, 3).map((t) => `"${t}"`).join(", ");
