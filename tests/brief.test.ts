@@ -26,6 +26,14 @@ describe("buildBrief", () => {
     expect(b.revisions).toBe(TBC);
   });
 
+  it("does not repeat a value that differs only in case", () => {
+    const b = buildBrief(
+      [{ id: "d", kind: "date", text: "Launch by 15 January", status: "confirmed", quote: "launch by 15 January", decision: "deadline" }],
+      decisions({ deadline: { status: "confirmed", quote: "launch by 15 January" } }),
+    );
+    expect(b.deadline).toBe("launch by 15 January");
+  });
+
   it("shows To be confirmed everywhere when nothing is confirmed", () => {
     const b = buildBrief([], decisions());
     for (const v of Object.values(b)) expect(v).toBe(TBC);

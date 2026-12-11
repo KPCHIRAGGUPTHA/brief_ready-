@@ -23,7 +23,18 @@ export const BRIEF_FIELDS = [
 export type BriefKey = (typeof BRIEF_FIELDS)[number]["key"];
 export type Brief = Record<BriefKey, string>;
 
-const uniq = (xs: string[]) => [...new Set(xs.map((x) => x.trim()).filter(Boolean))];
+/** Trimmed, non-empty, de-duplicated ignoring case; keeps the first spelling. */
+const uniq = (xs: string[]) => {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const x of xs.map((s) => s.trim()).filter(Boolean)) {
+    const k = x.toLowerCase();
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(x);
+  }
+  return out;
+};
 const bullets = (xs: string[]) => (xs.length > 1 ? xs.map((x) => `• ${x}`).join("\n") : xs[0] ?? "");
 
 export function buildBrief(items: Item[], decisions: Record<DecisionId, DecisionState>): Brief {
