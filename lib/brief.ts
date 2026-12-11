@@ -25,17 +25,23 @@ export const BRIEF_FIELDS = [
 export type BriefKey = (typeof BRIEF_FIELDS)[number]["key"];
 export type Brief = Record<BriefKey, string>;
 
-/** Trimmed, non-empty, de-duplicated ignoring case; keeps the first spelling. */
+/**
+ * Trimmed, non-empty, de-duplicated ignoring case (keeps the first spelling).
+ * A value contained in a longer one ("15 January" vs "15 January launch
+ * deadline") is dropped, so a decision quote and the item built on it don't
+ * both appear.
+ */
 const uniq = (xs: string[]) => {
   const seen = new Set<string>();
-  const out: string[] = [];
+  const vals: string[] = [];
   for (const x of xs.map((s) => s.trim()).filter(Boolean)) {
     const k = x.toLowerCase();
     if (seen.has(k)) continue;
     seen.add(k);
-    out.push(x);
+    vals.push(x);
   }
-  return out;
+  const lower = vals.map((v) => v.toLowerCase());
+  return vals.filter((_, i) => !lower.some((o, j) => j !== i && o.length > lower[i].length && o.includes(lower[i])));
 };
 const bullets = (xs: string[]) => (xs.length > 1 ? xs.map((x) => `• ${x}`).join("\n") : xs[0] ?? "");
 

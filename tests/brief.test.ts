@@ -34,6 +34,14 @@ describe("buildBrief", () => {
     expect(b.deadline).toBe("launch by 15 January");
   });
 
+  it("drops a value already contained in a longer one", () => {
+    const b = buildBrief(
+      [{ id: "d", kind: "date", text: "15 January launch deadline", status: "confirmed", quote: "15 January", decision: "deadline" }],
+      decisions({ deadline: { status: "confirmed", quote: "15 January" } }),
+    );
+    expect(b.deadline).toBe("15 January launch deadline");
+  });
+
   it("marks a filled field as partly stated while its decision is still unclear", () => {
     const owner: Item = { id: "c", kind: "responsibility", text: "Client sends photos", status: "confirmed", quote: "I'll send you photos", decision: "content_owner" };
     const b = buildBrief([owner], decisions({ content_owner: { status: "unclear", quote: "I don't have any text written yet" } }));
