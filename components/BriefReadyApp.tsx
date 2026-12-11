@@ -250,7 +250,9 @@ export default function BriefReadyApp() {
   return (
     <div className="theme-glass mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:py-10">
       <header className="mb-6">
-        <p className="text-sm font-semibold tracking-wide text-indigo-700">BriefReady</p>
+        <p data-intro-target className="inline-block text-sm font-semibold tracking-wide text-indigo-700">
+          BriefReady
+        </p>
         <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
           Know exactly what your client said, and what they didn&apos;t.
         </h1>

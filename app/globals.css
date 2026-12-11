@@ -161,6 +161,37 @@ body {
 }
 
 /*
+ * Intro overlay (components/Intro.tsx). The inline script in app/layout.tsx sets
+ * html[data-intro="skip"] before first paint when the intro was already seen or
+ * motion is reduced; the component sets "done" when it ends.
+ */
+html[data-intro="skip"] .intro {
+  display: none;
+}
+.intro [data-line] {
+  transform: translateY(110%);
+}
+.intro .intro-byline {
+  opacity: 0;
+}
+/* Failsafe: if the script never runs, the overlay still gets out of the way. */
+.intro {
+  animation: intro-failsafe 0s linear 6s forwards;
+}
+@keyframes intro-failsafe {
+  to {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+[data-intro-target] {
+  transition: opacity 0.35s ease;
+}
+html:not([data-intro="skip"]):not([data-intro="done"]) [data-intro-target] {
+  opacity: 0;
+}
+
+/*
  * Border beam: a light that travels around a card's border.
  * Our own CSS take on the effect (no third-party code): a rotating conic
  * gradient masked to a thin ring, plus a blurred copy masked to a wider
