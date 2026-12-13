@@ -234,6 +234,7 @@ Environment variables: `GEMINI_API_KEY` (required for AI) and `GEMINI_MODEL` (op
 | One question per open decision | Platform + hosting, and definition of done + revisions, share a question when both are open | Keeps every open decision covered while staying within 8 questions |
 | — | Questions quote the client's own unclear wording ("You mentioned 'around ₹25,000'…") | Makes the questions feel specific and easier to answer |
 | — | A keyword hint can lift a decision the model missed to Unclear with "check it with the client" | Recall: a possible mention is worth asking about |
+| Round 3 improvement 2: project-type checklists | Replaced by a **scope-creep guard** (listed as future scope in the Round 1 plan); see `ROUND3.md` | It protects the freelancer where money is actually lost, after the brief is agreed, and it builds on the reply loop's verify-quotes-across-messages engine. Project-type checklists move to future scope |
 | Gap target of ≥ 6.4/8 | Measured with the CSV as 5.8/8 audit gaps, of which the rules flag 93% | The CSV counts partial answers as stated (see caveat above) |
 
 ## Choices made where the spec was ambiguous
