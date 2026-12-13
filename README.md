@@ -205,7 +205,7 @@ Without a key the app still works in rules-only mode, with a banner saying so.
 
 | Command | What it does |
 |---|---|
-| `npm test` | 60 Vitest tests (rules, verifier, questions, brief, model fallback, pipeline fallback, API route, highlights, state) |
+| `npm test` | 68 Vitest tests (rules, verifier, questions, brief, model fallback, pipeline fallback, API route, highlights, state) |
 | `npm run eval` | Rules engine vs `tests/fixtures/audit.csv` (add `-- --json` for JSON) |
 | `npm run eval:llm` | Full pipeline with the live key on all 20 fixtures, about 5 min (`-- --delay=13` paces calls for the free tier) |
 | `npx tsx scripts/try-llm.ts gemini-2.5-flash s2` | Runs the real pipeline on a sample (`s1`–`s3`), a fixture number, or quoted text |
@@ -249,7 +249,8 @@ Environment variables: `GEMINI_API_KEY` (required for AI) and `GEMINI_MODEL` (op
 - **AI used to build this:** Claude Code (Anthropic, Claude Opus 5.5) assisted with writing the code, tests and docs, under my direction and review. All work was done inside the Round 2 build window (10–13 Dec 2026); the commit history shows it.
 - **AI used in the product:** Google Gemini through the official `@google/genai` SDK: model `gemini-2.5-flash`, with `gemini-3.5-flash` and `gemini-3.5-flash-lite` as rate-limit fallbacks. Each review shows the model that produced it.
 - **Template:** the project started from the standard `create-next-app` scaffold (Next.js 16.5.1).
-- **Background and glass styling:** the interactive grid background (`components/ui/kinetic-grid.tsx`: it bends toward the cursor and ripples on click) is our own canvas code, inspired by 21st.dev's "Kinetic Grid"; none of its code was used. It is purely decorative, hidden from screen readers, and still under reduced-motion settings. An earlier build used 21st.dev's "Beams Background" component; it was replaced and its code removed. The dark glass cards and the light travelling around their borders are our own CSS (`app/globals.css`, `.theme-glass` and `.beam`), inspired by 21st.dev's "Border Beam"; none of its code was used. No other templates or pre-existing code were used.
+- **Background and glass styling:** the interactive grid background (`components/ui/kinetic-grid.tsx`: it bends toward the cursor and ripples on click) is our own canvas code, inspired by 21st.dev's "Kinetic Grid"; none of its code was used. It is purely decorative, hidden from screen readers, and still under reduced-motion settings. An earlier build used 21st.dev's "Beams Background" component; it was replaced and its code removed. The dark glass cards and the light travelling around their borders are our own CSS (`app/globals.css`, `.theme-glass` and `.beam`), inspired by 21st.dev's "Border Beam"; none of its code was used.
+- **Intro animation:** the one-time opening (a full-screen BRIEF READY wordmark that zooms into the page label; `components/Intro.tsx`) is our own code using the Web Animations API, inspired by a portfolio hero section seen on 21st.dev; none of its code was used. It plays once per browser session, any key or click skips it, and it is skipped entirely under reduced-motion settings. No other templates or pre-existing code were used.
 - **Data:** the 20 test requests are the client descriptions of public Freelancer.com listings, fetched through Freelancer's public projects API. Only the description text is stored (no owner or bid data); source URLs are in `tests/fixtures/audit.csv`. The three in-app samples were written for this project.
 - **Libraries:** Next.js, React, Tailwind CSS, Zod, @google/genai, clsx, tailwind-merge, Vitest, tsx, ESLint (all open source).
 
