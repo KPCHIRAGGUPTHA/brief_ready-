@@ -16,6 +16,8 @@ BriefReady: paste a vague client project request, get a verified review (Confirm
 - `npm run typecheck` (runs `next typegen` first), `npm run lint`, `npm run build`
 - CI (`.github/workflows/ci.yml`) runs typecheck → lint → test → eval → build with no `GEMINI_API_KEY`, so tests and the build must never call the model
 - On this Windows machine drive C is often full: prefix commands with `TEMP='D:\tmp' TMP='D:\tmp'` (the npm cache is already on D).
+- Locally, the first `vitest run` right after editing files can fail every suite with `TypeError: Cannot read properties of undefined (reading 'config')`. Just run it again (a cold run, as in CI, is unaffected).
+- `npm run test:e2e` needs `npm run build` first; set `PW_CHANNEL=chrome` locally to use the installed Chrome. `npm run eval:reply`, `eval:scope` and `eval:llm` need the live key.
 
 ## Architecture
 

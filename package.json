@@ -15,7 +15,8 @@
     "check:results": "tsx scripts/check-results.ts",
     "eval:reply": "tsx scripts/eval-reply.ts",
     "eval:scope": "tsx scripts/eval-scope.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "agreement": "tsx scripts/agreement.ts"
   },
   "dependencies": {
     "@google/genai": "^3.9.0",
