@@ -8,6 +8,12 @@ import { addReply, alert, analyseSample, start } from "./helpers";
 test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 
 test("core flow: paste → review → edit → copy (server, rules-only)", async ({ page }) => {
+  // Any Content-Security-Policy violation (a blocked script, eval, font…) fails the run.
+  await page.addInitScript(() => {
+    const w = window as unknown as { __csp: string[] };
+    w.__csp = [];
+    document.addEventListener("securitypolicyviolation", (e) => w.__csp.push(`${e.violatedDirective} ${e.blockedURI}`));
+  });
   await start(page, { offline: false });
   await page.getByLabel(/Paste one project request/).fill("We need a modern website for our café quickly. It should have a menu page and a contact page.");
   await page.getByRole("button", { name: "Analyse request" }).click();
@@ -22,6 +28,7 @@ test("core flow: paste → review → edit → copy (server, rules-only)", async
   await expect(deadline).toHaveValue("20 January");
   await page.getByRole("button", { name: /^Copy brief/ }).click();
   await expect(page.getByRole("button", { name: /Copied/ })).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { __csp: string[] }).__csp)).toEqual([]);
 });
 
 test("offline: review, reply → v2 with What changed, lock → scope check → change request", async ({ page }) => {

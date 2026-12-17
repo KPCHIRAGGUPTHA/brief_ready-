@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+// The site's Content-Security-Policy forbids eval, so don't let Zod probe for
+// it with Function("") (it would fall back anyway, but the browser logs a CSP
+// violation). Set here because every schema module imports this file.
+z.config({ jitless: true });
+
 /** The nine decisions a builder needs settled before starting (Round 1 plan, §2.2). */
 export const DECISION_IDS = [
   "pages",
