@@ -187,7 +187,7 @@ How to read this:
 
 The scores above come from the same 20 requests the rules were tuned on. To check they hold up, 19 new Freelancer.com requests were picked by a fixed rule (newest first; the title must name a site, store, landing page, web app or portal; no fixes, marketing or migrations). They were labelled Y/P/N and the labels committed **before** BriefReady was run on them; the git history shows the order. Nothing was tuned on these results. The protocol is in [`tests/fixtures/heldout/README.md`](tests/fixtures/heldout/README.md).
 
-**Limitation:** the labels were made by Claude (the AI assistant that wrote the code), not by a person, so this set is held out from tuning but not independent of the developer's tools. A human-labelled set is in `ROUND3.md`.
+**Limitation:** the labels were made by Claude (the AI assistant that wrote the code), not by a person, so this set is held out from tuning but not independent of the developer's tools. The human-labelled held-out set 2 is below.
 
 | Metric | Tuning set (20) | Held-out (19) |
 |---|---|---|
@@ -228,6 +228,37 @@ A single run can be lucky, so each labelled set was run three times with `gemini
 
 Raw results: `eval-results/llm-eval-gemini-2.5-flash-runs3.json` and `eval-results/llm-eval-heldout-gemini-2.5-flash-runs3.json`, with per-decision gap recall and Confirmed precision.
 
+### Round 3: held-out set 2, labelled by a human (`--set=heldout2`)
+
+Twenty more Freelancer.com requests (K01–K20) were collected in code on 17 Dec 2026 by the same fixed rule. A person (K P Chirag Guptha) labelled them Y/P/N, and the labels were committed (`968cd83`) **before** BriefReady ran on them. Nothing was tuned on this set. Protocol: [`tests/fixtures/heldout2/README.md`](tests/fixtures/heldout2/README.md).
+
+| Metric | Held-out set 2 (20), 3 runs of `gemini-2.5-flash` |
+|---|---|
+| **Confirmed without a verified quote** | **0** in all runs |
+| False confirmations (label says not stated) | 1.7 per run (1–2) |
+| Open-gap recall | 90% (90–92%) |
+| Confirmed precision | **95%** (94–96%) |
+| Mention / exact agreement | 85% (84–86%) / 74% (72–77%) |
+| Requests answered by the AI per run | 16.3 of 20 (the rest: HTTP 503, rules-only fallback) |
+| **Rules engine alone:** agreement / gap recall / gap precision | 74% / 94% / 67% |
+
+**How to read this:**
+- **The promise held on human labels too:** no Confirmed point without a verified quote, and 95% of Confirmed points match the human label.
+- **Every false confirmation is platform** (5 across the 3 runs): K13 in all three runs and K19 in two. Both say *where* the product runs (K13: "a website and an Android app"; K19: a website for desktop and mobile) but name no technology, and the human rightly labelled platform as not stated. The quote was real, so the verifier let it through: it checks that evidence exists, not that it answers the question. This is a real error, left in the numbers, and the next fix to try on the tuning set (see Roadmap).
+- **Exact agreement is lower than on the Claude-labelled sets (74% vs 80–82%)**, and most of the gap is labelling style, not new errors. The labeller marks hinted-at points as P ("partly stated") more often, for example Definition of done on 20 of 20 requests. BriefReady marks a hint as Unclear or Missing and asks the client. Features shows this most: the labeller says P where BriefReady quotes a concrete feature list as Confirmed.
+- **The rules engine alone over-flags here (gap precision 67%)** for the same reason: it marks P points as missing. That is the cautious side to err on, and no rule was changed in response.
+
+**Is the labelling consistent?** No second labeller was available. As a substitute, the same person relabelled tuning requests 01–10 blind (without opening `audit.csv`), and `npm run agreement` compares that against the Round 2 labels (made by the developer with Claude):
+
+| | Cohen's kappa | Raw agreement |
+|---|---|---|
+| Y / P / N | 0.51 (moderate) | 73% |
+| Stated (Y or P) vs not stated (N), as the evals score it | 0.56 (moderate) | 79% |
+
+Deadline and revisions agree perfectly. Pages (30%) and definition of done (40%) agree least, and 16 of the 22 disagreements have the blind label *higher*, mostly N → P. So labels for vague requests depend on the labeller, especially "is a hint partly stated?", and the accuracy numbers above should be read with that in mind. This is one person against earlier labels, not two independent labellers.
+
+Raw results: `eval-results/llm-eval-heldout2-gemini-2.5-flash-runs3.json`, `eval-results/rules-eval-heldout2.json`, `eval-results/label-agreement.json`.
+
 ### Round 3: reply loop and scope guard (`npm run eval:reply`, `npm run eval:scope`)
 
 Both use hand-written cases whose expected outcomes were committed **before** the first run. They go through the same code as the app, with the live AI (`gemini-2.5-flash`, 17 Dec 2026).
@@ -241,7 +272,7 @@ Both use hand-written cases whose expected outcomes were committed **before** th
 
 ### Round 3: the lying-AI test (`tests/adversarial.test.ts`, runs in CI)
 
-A deliberately dishonest fake AI claims **every** item and decision is Confirmed on all 39 real requests (the 20 tuning plus the 19 held-out). It uses invented sentences, real words in the wrong order, quotes stitched from two places, vague-only words and empty quotes. The test asserts that nothing reaches the user as Confirmed unless its quote really is in the request. It passes on all 39, on every push. A second CI step, `npm run check:results`, fails the build if any published result in `eval-results/` reports a Confirmed point without a verified quote (currently 53 counts checked, all 0).
+A deliberately dishonest fake AI claims **every** item and decision is Confirmed on all 39 real requests (the 20 tuning plus the 19 held-out). It uses invented sentences, real words in the wrong order, quotes stitched from two places, vague-only words and empty quotes. The test asserts that nothing reaches the user as Confirmed unless its quote really is in the request. It passes on all 39, on every push. A second CI step, `npm run check:results`, fails the build if any published result in `eval-results/` reports a Confirmed point without a verified quote (currently 65 counts checked, all 0).
 
 ### Spot checks
 
@@ -341,7 +372,8 @@ Environment variables: `GEMINI_API_KEY` (required for AI) and `GEMINI_MODEL` (op
 | When | What | Why |
 |---|---|---|
 | Next | **Screen-reader pass** (NVDA and VoiceOver) and fixes | The one accessibility check not done in Round 3 ([`ACCESSIBILITY.md`](ACCESSIBILITY.md)) |
-| Next | **Second human labeller** for held-out set 2, with agreement (Cohen's kappa) published | Makes the accuracy numbers independent of the builder |
+| Next | **Second independent labeller** for held-out set 2, and a written labelling guide for "partly stated" | The blind relabel agreed only moderately (kappa 0.51), mostly on what counts as a hint |
+| Next | Platform needs a named technology: "website" or "Android app" alone should stay Unclear (tune on the tuning set, re-check once on held-out) | All 5 false confirmations on held-out set 2 were this |
 | Next | Widen the vague-word list on the tuning set, then measure once on a fresh set | Held-out vague-term recall was 76% |
 | Soon | **Project-type checklists** (mobile app, branding, content) on top of the nine website decisions | Moved here from Round 3 when the scope guard replaced it |
 | Soon | Reply loop from email: forward a client email to get v2 without copy and paste | Removes the last manual step |

@@ -23,4 +23,10 @@ There is one human labeller: K P Chirag Guptha.
 
 ## Status
 
-The labels will be committed before any BriefReady code is run on these requests.
+- `968cd83`: labels for K01–K20 committed, before any run.
+- `f02285d`: rules engine on K01–K20: agreement 74%, gap recall 94%, gap precision 67% (`eval-results/rules-eval-heldout2.json`).
+- `21215dd`: blind relabel of tuning 01–10 committed, before the agreement run.
+- `9880f84`: agreement with the Round 2 labels: kappa 0.51 (Y/P/N), 0.56 (stated vs not stated); the blind labels are higher on 16 of 22 disagreements (`eval-results/label-agreement.json`).
+- `aba72e1`: 3 runs of `gemini-2.5-flash`: 0 unverified confirmations, confirmed precision 95%, open-gap recall 90%, mention / exact agreement 85% / 74% (`eval-results/llm-eval-heldout2-gemini-2.5-flash-runs3.json`).
+
+Nothing in `lib/rules.ts` or the prompts was changed in response to these results.
