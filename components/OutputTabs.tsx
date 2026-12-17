@@ -19,15 +19,16 @@ export function BriefTab({ view, dispatch, version = 1 }: { view: Derived; dispa
           const tbc = value.trim() === TBC;
           const rows = Math.min(8, Math.max(1, value.split("\n").length));
           return (
-            <label key={key} className="grid gap-1 sm:grid-cols-[10rem_1fr] sm:items-start sm:gap-3">
-              <span className="pt-2 text-sm font-medium text-slate-800">{label}</span>
+            <div key={key} className="grid gap-1 sm:grid-cols-[10rem_1fr] sm:items-start sm:gap-3">
+              <label htmlFor={`brief-${key}`} className="pt-2 text-sm font-medium text-slate-800">{label}</label>
               <textarea
+                id={`brief-${key}`}
                 rows={rows}
                 value={value}
                 onChange={(e) => dispatch({ type: "editBrief", key, value: e.target.value })}
                 className={`field resize-y ${tbc ? "italic text-slate-500" : "text-slate-900"}`}
               />
-            </label>
+            </div>
           );
         })}
       </div>

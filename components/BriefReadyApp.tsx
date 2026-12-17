@@ -53,6 +53,8 @@ export default function BriefReadyApp() {
   const [review, setReview] = useState<Review | null>(null);
   const [overrides, dispatch] = useReducer(rootReducer, undefined, emptyOverrides);
   const [loading, setLoading] = useState(false);
+  // Set synchronously, so a fast double click can't start two requests before React re-renders.
+  const busy = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [resumable, setResumable] = useState<storage.Saved | null>(null);
@@ -169,7 +171,7 @@ export default function BriefReadyApp() {
   }
 
   async function analyze(force = false, useOffline = offline) {
-    if (loading) return; // the same action twice never sends two requests
+    if (busy.current) return; // the same action twice never sends two requests
     const t = (review && force ? analyzedText : text).trim();
     if (!t) {
       setError("Paste a project request first, or pick a sample.");
@@ -198,6 +200,7 @@ export default function BriefReadyApp() {
   async function requestReview(t: string, withReplies: string[], useOffline: boolean): Promise<Review | null> {
     // Rules only, computed here: no fetch, nothing leaves the browser.
     if (useOffline) return offlineReview(t, withReplies);
+    busy.current = true;
     setLoading(true);
     setElapsed(0);
     const started = Date.now();
@@ -229,6 +232,7 @@ export default function BriefReadyApp() {
     } finally {
       clearTimeout(timer);
       clearInterval(tick);
+      busy.current = false;
       setLoading(false);
     }
   }
@@ -239,7 +243,7 @@ export default function BriefReadyApp() {
    * AI step for the latest reply).
    */
   async function makeVersion(base: number, withReplies: string[], useOffline = offline) {
-    if (loading) return;
+    if (busy.current) return;
     const prev = liveVersions[base];
     if (!prev) return;
     setError(null);
@@ -308,7 +312,7 @@ export default function BriefReadyApp() {
   }
 
   async function checkScope() {
-    if (loading || !scope) return;
+    if (busy.current || !scope) return;
     const message = scope.message.trim();
     if (!message) {
       setError("Paste the client's new message first.");
@@ -320,6 +324,7 @@ export default function BriefReadyApp() {
     if (offline) {
       result = rulesOnlyScope(message, { points: scope.locked.points, open }, "offline");
     } else {
+      busy.current = true;
       setLoading(true);
       setElapsed(0);
       const started = Date.now();
@@ -350,6 +355,7 @@ export default function BriefReadyApp() {
       } finally {
         clearTimeout(timer);
         clearInterval(tick);
+        busy.current = false;
         setLoading(false);
       }
     }

@@ -1,0 +1,112 @@
+/**
+ * The main journeys a judge will try, on the production build with no AI key
+ * (offline mode or the server's rules-only path, so the run is deterministic).
+ */
+import { expect, test } from "@playwright/test";
+import { addReply, alert, analyseSample, start } from "./helpers";
+
+test.use({ permissions: ["clipboard-read", "clipboard-write"] });
+
+test("core flow: paste → review → edit → copy (server, rules-only)", async ({ page }) => {
+  await start(page, { offline: false });
+  await page.getByLabel(/Paste one project request/).fill("We need a modern website for our café quickly. It should have a menu page and a contact page.");
+  await page.getByRole("button", { name: "Analyse request" }).click();
+  await expect(page.getByRole("heading", { name: /^Review:/ })).toBeVisible();
+  await expect(page.getByText("Rules-only review.")).toBeVisible();
+  // Edit: relabel a decision, then check the brief reflects it.
+  await page.getByRole("tab", { name: "Brief" }).click();
+  const deadline = page.getByLabel("Deadline", { exact: true });
+  await deadline.fill("20 January");
+  await page.getByRole("tab", { name: /Client questions/ }).click();
+  await page.getByRole("tab", { name: "Brief" }).click();
+  await expect(deadline).toHaveValue("20 January");
+  await page.getByRole("button", { name: /^Copy brief/ }).click();
+  await expect(page.getByRole("button", { name: /Copied/ })).toBeVisible();
+});
+
+test("offline: review, reply → v2 with What changed, lock → scope check → change request", async ({ page }) => {
+  let apiCalls = 0;
+  page.on("request", (r) => {
+    if (r.url().includes("/api/")) apiCalls++;
+  });
+  await start(page);
+  await analyseSample(page);
+  await expect(page.getByText("Offline review: rules only, nothing Confirmed.")).toBeVisible();
+  await addReply(page, "Thanks! Please build it on WordPress. Two rounds of revisions is fine.");
+  await expect(page.getByRole("button", { name: /^v2/ })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Lock as agreed" }).click();
+  await expect(page.getByRole("tab", { name: "Scope check" })).toHaveAttribute("aria-selected", "true");
+  await page.getByLabel("Paste a later message from the client").fill("Can you also add a blog? We need it by 5 January instead.");
+  await page.getByRole("button", { name: "Check against the brief" }).click();
+  await expect(page.getByRole("heading", { name: /requests? found/ })).toBeVisible();
+  await expect(page.getByLabel(/Change-request message/)).toHaveValue(/add a blog/);
+  expect(apiCalls).toBe(0); // offline: nothing left the browser
+});
+
+test("refresh restores the review, the version and the scope check", async ({ page }) => {
+  await start(page);
+  await analyseSample(page);
+  await addReply(page, "We will use WordPress.");
+  await page.getByRole("button", { name: "Lock as agreed" }).click();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: /^Review:/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^v2/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("tab", { name: "Scope check" })).toBeVisible();
+  await page.getByRole("button", { name: /^v1/ }).click();
+  await expect(page.getByRole("heading", { name: /^What changed/ })).toHaveCount(0);
+});
+
+test("bad input: empty request, empty reply, empty scope message", async ({ page }) => {
+  await start(page);
+  await page.getByRole("button", { name: "Analyse request" }).click();
+  await expect(alert(page)).toContainText("Paste a project request first");
+  await analyseSample(page);
+  await page.getByRole("button", { name: "Paste client reply" }).click();
+  await page.getByRole("button", { name: "Update the brief" }).click();
+  await expect(alert(page)).toContainText("Paste the client's reply first");
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await page.getByRole("button", { name: "Lock as agreed" }).click();
+  await page.getByRole("button", { name: "Check against the brief" }).click();
+  await expect(alert(page)).toContainText("Paste the client's new message first");
+});
+
+test("the same action twice sends one request", async ({ page }) => {
+  let calls = 0;
+  await page.route("**/api/analyze", async (route) => {
+    calls++;
+    await new Promise((r) => setTimeout(r, 800));
+    await route.continue();
+  });
+  await start(page, { offline: false });
+  await page.getByRole("button", { name: /^Bakery/ }).click();
+  // Two clicks in the same task, before React can re-render and disable the button.
+  await page.getByRole("button", { name: "Analyse request" }).evaluate((b: HTMLButtonElement) => {
+    b.click();
+    b.click();
+  });
+  await expect(page.getByRole("heading", { name: /^Review:/ })).toBeVisible();
+  expect(calls).toBe(1);
+});
+
+test("server errors and a dropped connection show a message, never a stuck spinner", async ({ page }) => {
+  await start(page, { offline: false });
+  await page.route("**/api/analyze", (route) => route.fulfill({ status: 500, body: "oops" }));
+  await page.getByRole("button", { name: /^Bakery/ }).click();
+  await page.getByRole("button", { name: "Analyse request" }).click();
+  await expect(alert(page)).toContainText("server returned an error (500)");
+  await expect(page.getByRole("button", { name: "Analyse request" })).toBeEnabled();
+  await page.route("**/api/analyze", (route) => route.abort("internetdisconnected"));
+  await page.getByRole("button", { name: "Analyse request" }).click();
+  await expect(alert(page)).toContainText(/Could not reach the server|Failed|network/i);
+  await expect(page.getByRole("button", { name: "Analyse request" })).toBeEnabled();
+});
+
+test("corrupted saved data falls back to an empty start", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.setItem("briefready:v1:last", "briefready:v1:broken");
+    localStorage.setItem("briefready:v1:broken", "{not json");
+  });
+  await page.reload();
+  await expect(page.getByLabel(/Paste one project request/)).toBeVisible();
+});

@@ -24,3 +24,6 @@ jobs:
       - run: npm run check:results
       # No GEMINI_API_KEY here: the build and tests never call the model.
       - run: npm run build
+      # End-to-end journeys and WCAG 2.2 AA (axe) on the production build, desktop and phone, no key.
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
