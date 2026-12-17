@@ -1,0 +1,5 @@
+I need a complete Medusa.js setup running on my local server through Docker. This should include the Medusa backend, admin dashboard, and storefront in a working, connected environment.
+
+The storefront should be ready to use with sample products, product browsing, product pages, cart functionality, and checkout. Please configure Test payments with Stripe for the demo checkout.
+
+The final delivery should include the Docker configuration and clear instructions for starting the full stack locally, accessing the admin dashboard, and testing the storefront checkout.

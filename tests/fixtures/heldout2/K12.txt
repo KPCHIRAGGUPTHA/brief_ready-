@@ -1,0 +1,16 @@
+I need a professional to reverse engineer a website. I have permission to copy the code.
+
+Requirements:
+- Exact code replication of all site components:
+  - Public pages
+  - User accounts and dashboards
+  - Admin area
+  - Payments
+  - Behind-the-scenes functions
+
+Ideal Skills:
+- Expertise in web development
+- Strong understanding of backend and frontend technologies
+- Experience with handling user accounts and payment systems
+
+Please share your relevant experience and approach.

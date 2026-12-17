@@ -1,0 +1,5 @@
+I need a modern, professional website for our London-based insurance company that strengthens our online presence and allows customers to purchase insurance directly online.
+
+The site must support business insurance and other insurance products, with a clear customer journey from selecting a product through to receiving a quote and completing their purchase online. Customers should be able to pay the full premium amount securely by card.
+
+The finished website should be easy to navigate, trustworthy in appearance, responsive across desktop and mobile devices, and designed to make the online quote and purchase process straightforward.

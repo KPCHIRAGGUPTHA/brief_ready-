@@ -1,0 +1,7 @@
+I have a complete ASP.NET Core 8.0 (C#) web application and MySQL database backup packaged in a .zip file. I need the site deployed and configured so it loads reliably through a public browser link.
+
+The database backup file is available, but I do not yet have the database login details. Please handle the required database setup or help identify and create the correct connection details, then configure the application accordingly.
+
+You may use my existing hosting control panel if it supports ASP.NET Core 8.0 and MySQL, or recommend a suitable cloud server or managed hosting setup that provides a stable public link. The final deliverable is a fully working live website URL.
+
+Please confirm how soon you can complete the deployment and which hosting approach you would use.

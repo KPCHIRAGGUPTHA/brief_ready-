@@ -1,0 +1,3 @@
+I need a modern, responsive website or landing page built with HTML, CSS, JavaScript, and React, focused on generating more customer inquiries or sales.
+
+The page should look professional, load smoothly across desktop and mobile devices, and clearly guide visitors toward taking action. I will provide the project requirements, content, and branding details. Please use clean, maintainable code and ensure the final result is polished, responsive, and ready to launch.

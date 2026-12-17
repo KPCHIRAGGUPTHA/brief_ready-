@@ -1,0 +1,5 @@
+I need an adult-content creator profile and subscription website where members can pay monthly to access exclusive posts.
+
+The platform should include creator profiles, member registration and login, secure recurring subscription payments, and protected content access so only active subscribers can view exclusive posts. I will control creator onboarding, with only the site owner able to add new creators.
+
+Please build a clean, mobile-friendly website with an easy admin area for managing creators, memberships, subscriptions, and content. The finished site should be secure, straightforward to manage, and ready for creators to publish subscriber-only content.

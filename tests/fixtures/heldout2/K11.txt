@@ -1,0 +1,15 @@
+I need an online shop for , selling handcrafted bags made from unwanted jeans and fabric scraps. The logo has already been designed, and the website should reflect the brand's sustainable, one-of-a-kind ethos.
+
+The initial product range will focus on bags, including totes, shoulder bags, and backpacks. Similar bags may share the same size or style but will have unique exterior designs and inner lining fabrics.
+
+Each bag style should have one product page with separate choices for each unique design. Customers need to be able to view the available design options clearly before purchasing. When a specific design sells out, it should remain visible as sold out, with photos retained, and the page should suggest similar designs that are still available.
+
+Bags should be in the following categories - Festival Bags/Phone bags, Cross Body Bags, Tote Bags, Hand bags, Shoulder bags.
+
+The finished site should be easy for me to manage, including adding new one-off bag designs, updating stock, and maintaining product photos and descriptions.
+
+Other categories in addition to bags will be - zipper pouches, make up bags, toiletries bags, key chains, Christmas section (hidden until October), cushions and homewares.
+
+Each item listing should use the same template: product name, outer photo, inside photo, back photo, measurements, and key features.
+
+Over all look and feel to focus on ethical recycling ethos of the business.

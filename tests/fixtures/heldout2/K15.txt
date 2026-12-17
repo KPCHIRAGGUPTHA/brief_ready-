@@ -1,0 +1,5 @@
+I need a retail website for selling physical products that require shipping. The site should provide a smooth shopping experience, including product browsing, cart functionality, and a secure checkout process.
+
+Customers must be able to pay by bank transfer or cash on delivery. Shipping costs should be calculated at checkout based on the customer’s location.
+
+Please build a responsive, easy-to-manage online store with clear order details and a reliable checkout flow

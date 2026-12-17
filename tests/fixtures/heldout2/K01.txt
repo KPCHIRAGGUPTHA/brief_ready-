@@ -1,0 +1,34 @@
+We are looking for an experienced full-stack developer to develop and improve a professional B2B/B2C website for a peptide and research products distribution company.
+
+Our goal is to develop a modern, secure, scalable, and mobile-friendly platform with a private client portal and a comprehensive administrative dashboard.
+
+Required features
+- Premium, clean and responsive website design.
+- Private customer registration and login.
+- Manual customer approval by administrators.
+- Customer profile and address management.
+- Role-based access permissions.
+- Internal inventory management.
+- Product categories and subcategories.
+- Batch and lot management.
+- Certificate of Analysis (COA) document management.
+- Advanced search and filtering.
+- Administrative activity logs.
+- Portuguese,spanish and English language support.
+- Data protection and regulatory compliance.
+Technical requirements
+- Secure authentication.
+- Scalable database architecture.
+- Support for at least 200 simultaneous users.
+- Automated backups.
+- Full source code ownership.
+- Complete administrative access.
+- Deployment on our own accounts and infrastructure.
+- Technical documentation.
+- Minimum 30 days of post-launch bug-fixing support.
+
+Previous experience developing B2B/B2C platforms, private customer portals, inventory management systems, and websites for regulated industries is preferred.
+
+Please include your portfolio, recommended technology stack, estimated completion time, total project cost and ongoing maintenance costs.
+
+We are looking for a long-term development partner.

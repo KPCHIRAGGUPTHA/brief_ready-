@@ -1,0 +1,31 @@
+I am looking for an experienced full-stack developer to build a premium, mobile-first Aviator Crash Game website.
+
+The project requires:
+
+- Professional Aviator airplane animation and attractive gaming UI.
+- Real-time multiplier and crash game engine.
+- Manual Cashin and Cashout functionality.
+- Two betting slots per player.
+- User registration, login and profile management.
+- Individual player wallet and transaction ledger.
+- Manual deposit and withdrawal request management.
+- Telegram Bot integration for admin notifications and transaction status updates.
+- Complete Admin Dashboard.
+- User management, game history and financial reports.
+- Secure backend, database and API.
+- WebSocket-based real-time gameplay.
+- Provably Fair game engine and independent testing compatibility.
+- Email otp verification needed for regitration
+- Mobile, tablet and desktop compatibility.
+
+
+I require complete source code, database access, API documentation, hosting access, deployment and full project ownership.
+
+Please provide:
+1. Your previous Aviator/Crash Game projects.
+2. Proposed technology stack.
+3. Complete development timeline.
+4. Fixed-price quotation.
+5. Maintenance and support terms.
+
+Only experienced developers with proven crash-game development experience should apply.

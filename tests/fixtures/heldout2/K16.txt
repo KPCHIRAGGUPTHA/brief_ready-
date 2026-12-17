@@ -1,0 +1,10 @@
+I need a professional Wix website to showcase my business or services. The site should be clear, modern, easy to navigate, and designed to build trust with potential customers.
+
+Please create the following pages:
+- Home
+- Services
+- Portfolio
+- Testimonials
+- Contact
+
+The website must include a working contact form and live chat functionality. I expect a responsive design that works smoothly across desktop and mobile devices, with all pages, links, forms, and chat features properly configured and ready to use.

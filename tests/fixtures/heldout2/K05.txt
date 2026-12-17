@@ -1,0 +1,5 @@
+I have a landing page built on the LOVEABLE platform and the source files are ready. I need it deployed to my Shopify store as the new homepage, replacing the current home page while preserving all existing store functionality.
+
+The new homepage must work smoothly with my Shopify product pages and shopping cart, payments, checkout, shipping, customer accounts, and order tracking. Please ensure the design is responsive and integrates properly with my existing Shopify theme and store setup.
+
+For navigation to existing products and collections, I am open to the approach that works best. We can discuss whether retaining the current menu, creating a new menu, or using homepage buttons provides the best user experience.
