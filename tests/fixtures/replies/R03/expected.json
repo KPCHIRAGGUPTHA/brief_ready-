@@ -1,0 +1,6 @@
+{
+  "description": "The reply contradicts the request: the latest message wins, so the deadline stays Confirmed but now quotes the reply's date.",
+  "moveToConfirmed": [],
+  "changedConfirmed": { "deadline": "28 February" },
+  "mustNotConfirm": ["hosting_domain", "revisions"]
+}

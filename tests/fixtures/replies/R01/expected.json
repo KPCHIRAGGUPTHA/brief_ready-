@@ -1,0 +1,5 @@
+{
+  "description": "Done-when case: the reply answers 3 questions (deadline, platform, revisions); exactly those 3 move to Confirmed, quoted from the reply.",
+  "moveToConfirmed": ["deadline", "platform", "revisions"],
+  "mustNotConfirm": ["hosting_domain", "definition_of_done"]
+}

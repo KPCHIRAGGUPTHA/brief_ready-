@@ -1,0 +1,5 @@
+{
+  "description": "A partial answer: budget and content owner are settled; hosting is only deferred, so it must not be Confirmed.",
+  "moveToConfirmed": ["budget", "content_owner"],
+  "mustNotConfirm": ["hosting_domain", "revisions", "definition_of_done"]
+}

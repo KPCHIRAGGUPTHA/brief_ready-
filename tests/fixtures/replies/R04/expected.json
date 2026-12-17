@@ -1,0 +1,5 @@
+{
+  "description": "A bare agreement answers nothing: no decision may move to Confirmed.",
+  "moveToConfirmed": [],
+  "mustNotConfirm": ["deadline", "budget", "platform", "hosting_domain", "revisions", "definition_of_done", "content_owner"]
+}
