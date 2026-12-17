@@ -135,6 +135,7 @@ export default function BriefReadyApp() {
 
   const replies = useMemo(() => versions[cur]?.replies ?? [], [versions, cur]);
   const conversation = useMemo(() => combine(analyzedText, replies), [analyzedText, replies]);
+  const sample = useMemo(() => SAMPLES.find((x) => x.text.trim() === analyzedText.trim()), [analyzedText]);
   const isLatest = cur === versions.length - 1;
   const changedKeys = useMemo(() => new Set((versions[cur]?.changes ?? []).map((c) => c.key)), [versions, cur]);
 
@@ -689,6 +690,11 @@ export default function BriefReadyApp() {
                 aria-describedby="reply-count"
                 className="field mt-2 w-full resize-y text-[15px] leading-6 text-slate-900"
               />
+              {sample?.reply && replyDraft.trim() !== sample.reply && (
+                <button type="button" className="btn-link mt-1 text-sm" onClick={() => setReplyDraft(sample.reply!)}>
+                  Use the sample client reply
+                </button>
+              )}
               <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
                 <p id="reply-count" className={`text-xs ${replyDraft.length >= MAX_SOURCE_CHARS ? "text-rose-700" : "text-slate-500"}`}>
                   {replyDraft.length.toLocaleString()} / {MAX_SOURCE_CHARS.toLocaleString()} characters
@@ -879,6 +885,7 @@ export default function BriefReadyApp() {
                     setDraft={(d) => setScope((s) => (s ? { ...s, draft: d } : s))}
                     draftEdited={scope.draft !== null}
                     resetDraft={() => setScope((s) => (s ? { ...s, draft: null } : s))}
+                    sampleMessage={sample?.later}
                     onUnlock={unlock}
                     offline={offline}
                   />

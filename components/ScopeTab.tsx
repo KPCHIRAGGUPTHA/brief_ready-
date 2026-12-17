@@ -41,6 +41,8 @@ interface Props {
   resetDraft: () => void;
   onUnlock: () => void;
   offline: boolean;
+  /** A sample later message, when the request is one of the samples. */
+  sampleMessage?: string;
 }
 
 export function ScopeTab(p: Props) {
@@ -94,6 +96,11 @@ export function ScopeTab(p: Props) {
           aria-describedby="scope-help scope-count"
           className="field mt-2 w-full resize-y text-[15px] leading-6 text-slate-900"
         />
+        {p.sampleMessage && p.message.trim() !== p.sampleMessage && (
+          <button type="button" className="btn-link mt-1 text-sm" onClick={() => p.setMessage(p.sampleMessage!)}>
+            Use a sample client message
+          </button>
+        )}
         <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
           <p id="scope-count" className={`text-xs ${p.message.length >= MAX ? "text-rose-700" : "text-slate-500"}`}>
             {p.message.length.toLocaleString()} / {MAX.toLocaleString()} characters{p.offline && " · Offline: rules only"}

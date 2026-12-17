@@ -43,6 +43,31 @@ test("offline: review, reply → v2 with What changed, lock → scope check → 
   expect(apiCalls).toBe(0); // offline: nothing left the browser
 });
 
+test("sample buttons fill the reply and the later message, and the flows run on them", async ({ page }) => {
+  await start(page);
+  await analyseSample(page);
+  await page.getByRole("button", { name: "Paste client reply" }).click();
+  await page.getByRole("button", { name: "Use the sample client reply" }).click();
+  await expect(page.getByLabel("Client reply")).toHaveValue(/WordPress/);
+  await expect(page.getByRole("button", { name: "Use the sample client reply" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Update the brief" }).click();
+  await expect(page.getByRole("heading", { name: /^What changed in v2/ })).toBeVisible();
+  await page.getByRole("button", { name: "Lock as agreed" }).click();
+  await page.getByRole("button", { name: "Use a sample client message" }).click();
+  await expect(page.getByLabel("Paste a later message from the client")).toHaveValue(/add a blog/);
+  await page.getByRole("button", { name: "Check against the brief" }).click();
+  await expect(page.getByLabel(/Change-request message/)).toHaveValue(/blog/);
+});
+
+test("no sample buttons for a request the user typed", async ({ page }) => {
+  await start(page);
+  await page.getByLabel(/Paste one project request/).fill("We need a 3 page website for our dental clinic with online booking, launching in March.");
+  await page.getByRole("button", { name: "Analyse request" }).click();
+  await expect(page.getByRole("heading", { name: /^Review:/ })).toBeVisible();
+  await page.getByRole("button", { name: "Paste client reply" }).click();
+  await expect(page.getByRole("button", { name: "Use the sample client reply" })).toHaveCount(0);
+});
+
 test("refresh restores the review, the version and the scope check", async ({ page }) => {
   await start(page);
   await analyseSample(page);
