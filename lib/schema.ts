@@ -96,8 +96,8 @@ export const ReviewSchema = z.object({
   questions: z.array(QuestionSchema),
   summary: z.string(),
   degraded: z.boolean(),
-  /** Why the AI step was skipped: no API key, an error, or the 15 s timeout. */
-  degradedReason: z.enum(["no_key", "error", "timeout"]).optional(),
+  /** Why the AI step was skipped: no API key, an error, the 15 s timeout, or offline mode (in the browser). */
+  degradedReason: z.enum(["no_key", "error", "timeout", "offline"]).optional(),
   model: z.string().optional(),
   /** How many model claims the quote verifier downgraded. */
   verifier: z.object({ downgraded: z.number().int() }).optional(),

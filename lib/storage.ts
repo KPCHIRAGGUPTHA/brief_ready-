@@ -93,3 +93,23 @@ export function wasOpen(): boolean {
     return false;
   }
 }
+
+/* Offline mode preference (rules only, nothing leaves the browser). */
+const OFFLINE = "briefready:v1:offline";
+
+export function loadOffline(): boolean {
+  try {
+    return localStorage.getItem(OFFLINE) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function saveOffline(on: boolean): void {
+  try {
+    if (on) localStorage.setItem(OFFLINE, "1");
+    else localStorage.removeItem(OFFLINE);
+  } catch {
+    /* ignore */
+  }
+}

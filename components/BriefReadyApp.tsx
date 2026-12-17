@@ -12,6 +12,7 @@ import {
 import { SAMPLES } from "@/lib/samples";
 import { DECISION_IDS, ReviewSchema, type Review } from "@/lib/schema";
 import { derive, emptyOverrides, groupVague, reducer, type Action, type Overrides } from "@/lib/state";
+import { offlineReview } from "@/lib/offline";
 import * as storage from "@/lib/storage";
 import { CopyButton } from "./CopyButton";
 import { AlertTriangle, Download, Info, Shield, Spinner } from "./Icons";
@@ -35,6 +36,7 @@ const DEGRADED_MESSAGE: Record<NonNullable<Review["degradedReason"]>, string> = 
   no_key: "The AI step is not configured on this server, so this is a rules-only review.",
   error: "The AI step failed, so this is a rules-only review.",
   timeout: "The AI step took longer than 15 seconds, so this is a rules-only review.",
+  offline: "Offline mode is on: this review was made in your browser, nothing was sent anywhere and no AI was used.",
 };
 
 export default function BriefReadyApp() {
@@ -50,6 +52,7 @@ export default function BriefReadyApp() {
   const [elapsed, setElapsed] = useState(0);
   const [active, setActive] = useState<Span | null>(null);
   const [tab, setTab] = useState<TabId>("review");
+  const [offline, setOffline] = useState(false);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const resultsRef = useRef<HTMLHeadingElement | null>(null);
 
@@ -76,6 +79,17 @@ export default function BriefReadyApp() {
       setResumable(last);
     }
   }, []);
+
+  // Offline preference lives in this browser.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync from browser storage
+    setOffline(storage.loadOffline());
+  }, []);
+
+  function toggleOffline(on: boolean) {
+    setOffline(on);
+    storage.saveOffline(on);
+  }
 
   // Remember (for this tab only) whether a review is on screen.
   useEffect(() => {
@@ -105,8 +119,18 @@ export default function BriefReadyApp() {
     return m;
   }, [view]);
 
-  async function analyze(force = false) {
-    const t = text.trim();
+  function showReview(t: string, r: Review) {
+    storage.clear(t);
+    setAnalyzedText(t);
+    setReview(r);
+    dispatch({ type: "load", overrides: emptyOverrides() });
+    setTab("review");
+    requestAnimationFrame(() => resultsRef.current?.focus());
+  }
+
+  async function analyze(force = false, useOffline = offline) {
+    if (loading) return; // the same action twice never sends two requests
+    const t = (review && force ? analyzedText : text).trim();
     if (!t) {
       setError("Paste a project request first, or pick a sample.");
       return;
@@ -114,6 +138,11 @@ export default function BriefReadyApp() {
     setError(null);
     setNotice(null);
     setUndo(null);
+    if (useOffline) {
+      // Rules only, computed here: no fetch, nothing leaves the browser.
+      showReview(t, offlineReview(t));
+      return;
+    }
     if (!force) {
       const saved = storage.load(t);
       // A saved rules-only review is not reused: ask the AI again.
@@ -144,12 +173,7 @@ export default function BriefReadyApp() {
       if (!res.ok) throw new Error(json?.error ?? `The server returned an error (${res.status}).`);
       const parsed = ReviewSchema.safeParse(json);
       if (!parsed.success) throw new Error("The server sent a review in an unexpected format.");
-      storage.clear(t);
-      setAnalyzedText(t);
-      setReview(parsed.data);
-      dispatch({ type: "load", overrides: emptyOverrides() });
-      setTab("review");
-      requestAnimationFrame(() => resultsRef.current?.focus());
+      showReview(t, parsed.data);
     } catch (e) {
       const err = e as Error;
       setError(
@@ -305,6 +329,17 @@ export default function BriefReadyApp() {
             <p id="request-count" className={`text-xs ${text.length >= MAX ? "text-rose-700" : "text-slate-500"}`}>
               {text.length.toLocaleString()} / {MAX.toLocaleString()} characters
             </p>
+            <div className="flex flex-wrap items-center gap-3">
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+              <input
+                type="checkbox"
+                checked={offline}
+                onChange={(e) => toggleOffline(e.target.checked)}
+                aria-describedby="offline-help"
+                className="h-4 w-4 accent-indigo-600"
+              />
+              Offline <span id="offline-help" className="text-xs text-slate-500">(no AI, nothing leaves this browser)</span>
+            </label>
             <button type="button" className="btn-primary" onClick={() => analyze()} disabled={loading}>
               {loading ? (
                 <>
@@ -314,6 +349,7 @@ export default function BriefReadyApp() {
                 "Analyse request"
               )}
             </button>
+            </div>
           </div>
           {loading && (
             <p className="mt-3 text-sm text-slate-600">
@@ -392,10 +428,19 @@ export default function BriefReadyApp() {
               <p className="banner border-amber-300 bg-amber-50 text-amber-900" role="status">
                 <AlertTriangle className="mt-0.5 shrink-0" />
                 <span>
-                  <strong>Rules-only review.</strong> {DEGRADED_MESSAGE[review.degradedReason]} Vague wording and
+                  <strong>{review.degradedReason === "offline" ? "Offline review: rules only, nothing Confirmed." : "Rules-only review."}</strong>{" "}
+                  {DEGRADED_MESSAGE[review.degradedReason]} Vague wording and
                   decisions were checked by keyword rules; deliverables and features were not extracted.{" "}
-                  <button type="button" className="btn-link" onClick={() => analyze(true)} disabled={loading}>
-                    {loading ? "Retrying…" : "Try the AI step again"}
+                  <button
+                    type="button"
+                    className="btn-link"
+                    onClick={() => {
+                      if (review.degradedReason === "offline") toggleOffline(false);
+                      analyze(true, false);
+                    }}
+                    disabled={loading}
+                  >
+                    {loading ? "Retrying…" : review.degradedReason === "offline" ? "Turn offline off and use the AI" : "Try the AI step again"}
                   </button>
                 </span>
               </p>
