@@ -208,6 +208,26 @@ What this shows:
 
 Results: `eval-results/rules-eval-heldout.json`, `eval-results/llm-eval-heldout.json`.
 
+### Round 3: three runs per set, one pinned model (`npm run eval:llm -- --runs=3 --model=gemini-2.5-flash`)
+
+A single run can be lucky, so each labelled set was run three times with `gemini-2.5-flash` pinned (no fallback models, so the runs are comparable) on 17 Dec 2026. Each cell shows the mean, with the range across the three runs in brackets.
+
+| Metric | Tuning set (20) | Held-out set (19) |
+|---|---|---|
+| **Confirmed without a verified quote** | **0** in all runs | **0** in all runs |
+| False confirmations (label says not stated) | 1.7 per run (0–3) | 0.7 per run (0–2) |
+| Open-gap recall | 97% (95–99%) | 96% (95–98%) |
+| Confirmed precision | 92% (84–100%) | 93% (80–100%) |
+| Mention / exact agreement | 87% (85–88%) / 80% (79–83%) | 87% (86–88%) / 82% (79–84%) |
+| Requests answered by the AI per run (the rest fell back to rules-only) | 15.7 of 20 | **7.7 of 19** |
+
+**How to read this:**
+- **The promise held in every run:** 0 Confirmed points without a verified quote, on both sets.
+- **The ranges are narrow** for recall and agreement. Precision moves more because few decisions are Confirmed at all, so a single one shifts the percentage.
+- **Limitation:** Google returned HTTP 503 ("model overloaded") on 47 calls during these runs. With one model pinned, those requests fell back to rules-only, as designed. On the held-out set that left only about 8 AI answers per run, so its AI metrics rest on about 23 answers in total.
+
+Raw results: `eval-results/llm-eval-gemini-2.5-flash-runs3.json` and `eval-results/llm-eval-heldout-gemini-2.5-flash-runs3.json`, with per-decision gap recall and Confirmed precision.
+
 ### Round 3: reply loop and scope guard (`npm run eval:reply`, `npm run eval:scope`)
 
 Both use hand-written cases whose expected outcomes were committed **before** the first run. They go through the same code as the app, with the live AI (`gemini-2.5-flash`, 17 Dec 2026).

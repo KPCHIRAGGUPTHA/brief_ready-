@@ -1,4 +1,61 @@
-# Round 3 plan: three major improvements
+# Round 3: the three committed improvements, and what was delivered
+
+These three improvements were named in the Round 2 submission. The original plan text is kept below each status, unchanged, so the delivery can be checked against it.
+
+| # | Improvement | Status | Proof |
+|---|---|---|---|
+| 1 | Client reply loop with a version diff | **Done** | `npm run eval:reply`: 5/5 with the live AI. R01, the "done when" case, moves exactly 3 decisions to Confirmed, each quoted from the reply. Unit tests: `tests/reply.test.ts`, `tests/diff.test.ts` |
+| 2 | Scope-creep guard | **Done** | `npm run eval:scope`: 5/5 with the live AI after one rule fix. The first run was 3/5, reported in the README. Unit tests: `tests/scopeVerify.test.ts` |
+| 3 | Measured reliability | **Done, except two parts, stated below** | `tests/adversarial.test.ts` and `check:results` in CI; 3-run evals in `eval-results/*-runs3.json`; `tests/offline.test.ts`; Playwright + axe in CI; [`ACCESSIBILITY.md`](ACCESSIBILITY.md) |
+
+## 1. Client reply loop: delivered
+
+- **"Paste client reply"** on any review. Up to 4 replies are allowed. The request and the replies are analysed together.
+- **Quotes are checked one message at a time.** A quote is accepted only if it sits inside one message (newest reply first), never across two, and every quote records which message it came from (`lib/sources.ts`, `lib/verify.ts`).
+- **A bare "yes" confirms nothing.** A reply that only agrees, such as "yes" or "ok, sounds good", can't confirm anything.
+- **Versions v1…v5** are kept in the browser, with a switcher. Saves from before Round 3 load as v1.
+- **"What changed".** The list reads, for example, *Deadline: Unclear "ASAP" → Confirmed "The launch date is 15 January" (from client reply 1)*. Each changed row gets a "Changed in vN" badge.
+- **Only the client's words move the brief.** A point changes only when the new analysis cites a reply for it. The request's reading is kept, so re-analysis noise never shows up as a change (`lib/reply.ts`).
+- **Your edits carry over** unless the reply changed that point, and the UI says which brief edits were replaced.
+- **Answered questions drop off.**
+- **Versioned exports.** The brief, the copy text and the .md export carry the version number, the replies and a change log.
+- **Proof:** R01–R05 pass. They cover a 3-answer reply, prompt injection, a contradiction, a bare "yes" and a partial answer.
+
+## 2. Scope-creep guard: delivered
+
+- **"Lock as agreed"** saves the version on screen: every Confirmed point with the client's exact words, plus the decisions still open (`lockBrief`).
+- **Scope check tab.** Paste a later message to get New scope, Conflicts with the brief, Clarifies an open point and In scope. Each row shows the message quote and the agreed quote side by side, and the message itself is highlighted.
+- **`verifyScope`** decides what the AI may claim:
+  - every request must quote the message;
+  - In scope and Conflict must cite a real locked point and share real content with it;
+  - Clarifies must name an open decision;
+  - anything unproven falls to "Not in the agreed brief — confirm before doing it".
+- **Locked points are re-checked.** They are sent by the browser, so the server re-checks each one against the conversation.
+- **Without the AI** (offline, or when the AI fails), the rules-only check lists sentences that look like requests as "Check against the brief". It never marks anything In scope.
+- **An editable change-request message** lists the new and conflicting items in the client's own words, next to what was agreed.
+- **Change from the plan:** locking is allowed even while some decisions are Missing. Those decisions are listed as open and are never treated as agreed. This lets a user try the guard straight away.
+
+## 3. Measured reliability: delivered, with two parts not done
+
+| Part | Status |
+|---|---|
+| Lying-AI test on all 39 real requests, in CI | **Done.** It passes on every push |
+| CI fails if a published result has an unverified confirmation | **Done** (`npm run check:results`) |
+| 3 runs per model, with per-decision recall and precision | **Done for `gemini-2.5-flash`** on the tuning and held-out sets (README). **Not done for the fallback models:** the free-tier quota of `gemini-3.5-flash` (a few requests per minute and per day) can't cover 3 × 39 calls. The fallback models answer only when 2.5-flash is rate-limited |
+| Targeted prompt and rule work on content owner and definition of done | **Investigated on the tuning set; deliberately not tuned.** Across the 3 runs, almost every disagreement on these two decisions is the *cautious* direction: the label says "not stated" but BriefReady marks it Unclear and asks the client a question (for example #1, #2, #6, #12 and #15). Only two are real misses, both content owner, label "partly stated" → Missing: #3 mentions car-listing *photos* and #16 says "I will provide the reference website link". Both labels are debatable. Changing the rules to match two debatable labels would over-fit them, and would make the app ask fewer questions where the client said nothing. The analysis is recorded here instead |
+| Human-labelled held-out set | HELDOUT2_STATUS |
+| Offline rules-only mode | **Done.** A checkbox next to Analyse. The review, the reply loop and the scope check all run in the browser. Unit and e2e tests show no network call |
+| WCAG 2.2 AA audit | **Done, except the screen-reader pass.** axe runs on every screen, on desktop and phone, in CI: 0 violations. Keyboard-only and visible-focus tests run in CI. Two issues were found and fixed. The NVDA pass was not done (see [`ACCESSIBILITY.md`](ACCESSIBILITY.md)) |
+
+**Also found and fixed by the new tests:**
+- A very fast double click could start two requests.
+- Brief fields' accessible names included the field's own text.
+- The scope overlap rule demoted a real conflict ("drop the screenshots").
+
+---
+
+# The plan as submitted in Round 2 (unchanged)
+
 
 Round 2 built the full core flow: paste, review, edit, copy. Round 3 builds on that foundation with three improvements. Each one closes a gap that Round 2 testing revealed.
 

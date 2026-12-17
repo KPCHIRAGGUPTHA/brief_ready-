@@ -1,0 +1,476 @@
+{
+  "aggregate": {
+    "runs": 3,
+    "model": "gemini-2.5-flash",
+    "mentionAgreement": {
+      "mean": 0.8689814814814815,
+      "min": 0.85,
+      "max": 0.8819444444444444,
+      "values": [
+        0.8819444444444444,
+        0.875,
+        0.85
+      ]
+    },
+    "exactAgreement": {
+      "mean": 0.8035714285714285,
+      "min": 0.7857142857142857,
+      "max": 0.8333333333333334,
+      "values": [
+        0.8333333333333334,
+        0.7857142857142857,
+        0.7916666666666666
+      ]
+    },
+    "openGapRecall": {
+      "mean": 0.9675875906775738,
+      "min": 0.9545454545454546,
+      "max": 0.9912280701754386,
+      "values": [
+        0.9912280701754386,
+        0.9545454545454546,
+        0.956989247311828
+      ]
+    },
+    "confirmedPrecision": {
+      "mean": 0.921727395411606,
+      "min": 0.8421052631578947,
+      "max": 1,
+      "values": [
+        1,
+        0.8421052631578947,
+        0.9230769230769231
+      ]
+    },
+    "falseConfirmations": {
+      "mean": 1.6666666666666667,
+      "min": 0,
+      "max": 3,
+      "values": [
+        0,
+        3,
+        2
+      ]
+    },
+    "fallbacks": {
+      "mean": 4.333333333333333,
+      "min": 2,
+      "max": 6,
+      "values": [
+        2,
+        6,
+        5
+      ]
+    },
+    "unverifiedConfirmed": 0,
+    "perDecision": [
+      {
+        "id": "pages",
+        "gapRecall": 1,
+        "confirmedPrecision": 1,
+        "falseConfirmed": 0
+      },
+      {
+        "id": "features",
+        "gapRecall": 0.5,
+        "confirmedPrecision": 1,
+        "falseConfirmed": 0
+      },
+      {
+        "id": "content_owner",
+        "gapRecall": 0.9787234042553191,
+        "confirmedPrecision": 0,
+        "falseConfirmed": 1
+      },
+      {
+        "id": "deadline",
+        "gapRecall": 1,
+        "confirmedPrecision": 1,
+        "falseConfirmed": 0
+      },
+      {
+        "id": "platform",
+        "gapRecall": 0.92,
+        "confirmedPrecision": 0.8947368421052632,
+        "falseConfirmed": 2
+      },
+      {
+        "id": "hosting_domain",
+        "gapRecall": 1,
+        "confirmedPrecision": null,
+        "falseConfirmed": 0
+      },
+      {
+        "id": "definition_of_done",
+        "gapRecall": 0.9361702127659575,
+        "confirmedPrecision": 0.3333333333333333,
+        "falseConfirmed": 2
+      },
+      {
+        "id": "revisions",
+        "gapRecall": 1,
+        "confirmedPrecision": null,
+        "falseConfirmed": 0
+      }
+    ]
+  },
+  "runs": [
+    {
+      "summary": {
+        "model": "gemini-2.5-flash",
+        "modelsUsed": {
+          "gemini-2.5-flash": 18
+        },
+        "requests": 20,
+        "fallbacks": 2,
+        "mentionAgreement": 0.8819444444444444,
+        "exactAgreement": 0.8333333333333334,
+        "openGapRecall": 0.9912280701754386,
+        "confirmedPrecision": 1,
+        "falseConfirmations": 0,
+        "auditNotStated": 105,
+        "confirmedWithVerifiedQuote": "101 / 101 items (+ confirmed decisions; unverified total: 0)",
+        "unverifiedConfirmed": 0,
+        "verifierDowngrades": 6,
+        "questionsRange": [
+          6,
+          8
+        ],
+        "latencyMs": {
+          "p50": 2382,
+          "p95": 4457,
+          "max": 4732
+        },
+        "date": "2026-12-17"
+      },
+      "perDecision": [
+        {
+          "id": "pages",
+          "mention": 15,
+          "exact": 15,
+          "openGaps": 15,
+          "openCaught": 15,
+          "auditN": 13,
+          "falseConfirmed": 0,
+          "confirmed": 3,
+          "confirmedOk": 3
+        },
+        {
+          "id": "features",
+          "mention": 17,
+          "exact": 13,
+          "openGaps": 2,
+          "openCaught": 1,
+          "auditN": 1,
+          "falseConfirmed": 0,
+          "confirmed": 14,
+          "confirmedOk": 14
+        },
+        {
+          "id": "content_owner",
+          "mention": 16,
+          "exact": 16,
+          "openGaps": 18,
+          "openCaught": 18,
+          "auditN": 17,
+          "falseConfirmed": 0,
+          "confirmed": 0,
+          "confirmedOk": 0
+        },
+        {
+          "id": "deadline",
+          "mention": 17,
+          "exact": 17,
+          "openGaps": 16,
+          "openCaught": 16,
+          "auditN": 16,
+          "falseConfirmed": 0,
+          "confirmed": 2,
+          "confirmedOk": 2
+        },
+        {
+          "id": "platform",
+          "mention": 15,
+          "exact": 13,
+          "openGaps": 10,
+          "openCaught": 10,
+          "auditN": 10,
+          "falseConfirmed": 0,
+          "confirmed": 6,
+          "confirmedOk": 6
+        },
+        {
+          "id": "hosting_domain",
+          "mention": 17,
+          "exact": 16,
+          "openGaps": 17,
+          "openCaught": 17,
+          "auditN": 17,
+          "falseConfirmed": 0,
+          "confirmed": 0,
+          "confirmedOk": 0
+        },
+        {
+          "id": "definition_of_done",
+          "mention": 12,
+          "exact": 12,
+          "openGaps": 18,
+          "openCaught": 18,
+          "auditN": 13,
+          "falseConfirmed": 0,
+          "confirmed": 0,
+          "confirmedOk": 0
+        },
+        {
+          "id": "revisions",
+          "mention": 18,
+          "exact": 18,
+          "openGaps": 18,
+          "openCaught": 18,
+          "auditN": 18,
+          "falseConfirmed": 0,
+          "confirmed": 0,
+          "confirmedOk": 0
+        }
+      ]
+    },
+    {
+      "summary": {
+        "model": "gemini-2.5-flash",
+        "modelsUsed": {
+          "gemini-2.5-flash": 14
+        },
+        "requests": 20,
+        "fallbacks": 6,
+        "mentionAgreement": 0.875,
+        "exactAgreement": 0.7857142857142857,
+        "openGapRecall": 0.9545454545454546,
+        "confirmedPrecision": 0.8421052631578947,
+        "falseConfirmations": 3,
+        "auditNotStated": 81,
+        "confirmedWithVerifiedQuote": "77 / 77 items (+ confirmed decisions; unverified total: 0)",
+        "unverifiedConfirmed": 0,
+        "verifierDowngrades": 6,
+        "questionsRange": [
+          6,
+          8
+        ],
+        "latencyMs": {
+          "p50": 2348,
+          "p95": 3441,
+          "max": 4337
+        },
+        "date": "2026-12-17"
+      },
+      "perDecision": [
+        {
+          "id": "pages",
+          "mention": 12,
+          "exact": 12,
+          "openGaps": 11,
+          "openCaught": 11,
+          "auditN": 10,
+          "falseConfirmed": 0,
+          "confirmed": 3,
+          "confirmedOk": 3
+        },
+        {
+          "id": "features",
+          "mention": 13,
+          "exact": 6,
+          "openGaps": 2,
+          "openCaught": 1,
+          "auditN": 1,
+          "falseConfirmed": 0,
+          "confirmed": 7,
+          "confirmedOk": 7
+        },
+        {
+          "id": "content_owner",
+          "mention": 10,
+          "exact": 10,
+          "openGaps": 14,
+          "openCaught": 13,
+          "auditN": 12,
+          "falseConfirmed": 1,
+          "confirmed": 1,
+          "confirmedOk": 0
+        },
+        {
+          "id": "deadline",
+          "mention": 13,
+          "exact": 13,
+          "openGaps": 12,
+          "openCaught": 12,
+          "auditN": 12,
+          "falseConfirmed": 0,
+          "confirmed": 2,
+          "confirmedOk": 2
+        },
+        {
+          "id": "platform",
+          "mention": 12,
+          "exact": 10,
+          "openGaps": 8,
+          "openCaught": 7,
+          "auditN": 8,
+          "falseConfirmed": 1,
+          "confirmed": 5,
+          "confirmedOk": 4
+        },
+        {
+          "id": "hosting_domain",
+          "mention": 13,
+          "exact": 12,
+          "openGaps": 13,
+          "openCaught": 13,
+          "auditN": 13,
+          "falseConfirmed": 0,
+          "confirmed": 0,
+          "confirmedOk": 0
+        },
+        {
+          "id": "definition_of_done",
+          "mention": 11,
+          "exact": 11,
+          "openGaps": 14,
+          "openCaught": 13,
+          "auditN": 11,
+          "falseConfirmed": 1,
+          "confirmed": 1,
+          "confirmedOk": 0
+        },
+        {
+          "id": "revisions",
+          "mention": 14,
+          "exact": 14,
+          "openGaps": 14,
+          "openCaught": 14,
+          "auditN": 14,
+          "falseConfirmed": 0,
+          "confirmed": 0,
+          "confirmedOk": 0
+        }
+      ]
+    },
+    {
+      "summary": {
+        "model": "gemini-2.5-flash",
+        "modelsUsed": {
+          "gemini-2.5-flash": 15
+        },
+        "requests": 20,
+        "fallbacks": 5,
+        "mentionAgreement": 0.85,
+        "exactAgreement": 0.7916666666666666,
+        "openGapRecall": 0.956989247311828,
+        "confirmedPrecision": 0.9230769230769231,
+        "falseConfirmations": 2,
+        "auditNotStated": 84,
+        "confirmedWithVerifiedQuote": "100 / 100 items (+ confirmed decisions; unverified total: 0)",
+        "unverifiedConfirmed": 0,
+        "verifierDowngrades": 8,
+        "questionsRange": [
+          6,
+          8
+        ],
+        "latencyMs": {
+          "p50": 2538,
+          "p95": 3584,
+          "max": 4472
+        },
+        "date": "2026-12-17"
+      },
+      "perDecision": [
+        {
+          "id": "pages",
+          "mention": 12,
+          "exact": 12,
+          "openGaps": 12,
+          "openCaught": 12,
+          "auditN": 11,
+          "falseConfirmed": 0,
+          "confirmed": 3,
+          "confirmedOk": 3
+        },
+        {
+          "id": "features",
+          "mention": 14,
+          "exact": 10,
+          "openGaps": 2,
+          "openCaught": 1,
+          "auditN": 1,
+          "falseConfirmed": 0,
+          "confirmed": 11,
+          "confirmedOk": 11
+        },
+        {
+          "id": "content_owner",
+          "mention": 12,
+          "exact": 12,
+          "openGaps": 15,
+          "openCaught": 15,
+          "auditN": 13,
+          "falseConfirmed": 0,
+          "confirmed": 0,
+          "confirmedOk": 0
+        },
+        {
+          "id": "deadline",
+          "mention": 14,
+          "exact": 14,
+          "openGaps": 13,
+          "openCaught": 13,
+          "auditN": 13,
+          "falseConfirmed": 0,
+          "confirmed": 2,
+          "confirmedOk": 2
+        },
+        {
+          "id": "platform",
+          "mention": 11,
+          "exact": 10,
+          "openGaps": 7,
+          "openCaught": 6,
+          "auditN": 7,
+          "falseConfirmed": 1,
+          "confirmed": 8,
+          "confirmedOk": 7
+        },
+        {
+          "id": "hosting_domain",
+          "mention": 14,
+          "exact": 13,
+          "openGaps": 14,
+          "openCaught": 14,
+          "auditN": 14,
+          "falseConfirmed": 0,
+          "confirmed": 0,
+          "confirmedOk": 0
+        },
+        {
+          "id": "definition_of_done",
+          "mention": 10,
+          "exact": 9,
+          "openGaps": 15,
+          "openCaught": 13,
+          "auditN": 10,
+          "falseConfirmed": 1,
+          "confirmed": 2,
+          "confirmedOk": 1
+        },
+        {
+          "id": "revisions",
+          "mention": 15,
+          "exact": 15,
+          "openGaps": 15,
+          "openCaught": 15,
+          "auditN": 15,
+          "falseConfirmed": 0,
+          "confirmed": 0,
+          "confirmedOk": 0
+        }
+      ]
+    }
+  ]
+}
