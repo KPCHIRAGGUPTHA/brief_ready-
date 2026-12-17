@@ -31,11 +31,23 @@ for (const line of (existsSync(path.join(root, ".env.local")) ? readFileSync(pat
   if (m && !process.env[m[1]]) process.env[m[1]] = m[2].trim();
 }
 
-// --set=heldout scores the held-out requests (tests/fixtures/heldout, files H01.txt…).
-const heldout = process.argv.includes("--set=heldout");
-const dir = path.join(root, heldout ? "tests/fixtures/heldout" : "tests/fixtures");
-const prefix = heldout ? "H" : "";
-const outName = heldout ? "llm-eval-heldout.json" : "llm-eval.json";
+// --set=heldout scores the held-out requests (tests/fixtures/heldout, files H01.txt…);
+// --set=heldout2 the human-labelled set (tests/fixtures/heldout2, K01.txt…, labels-human.csv).
+// --runs=N repeats the whole set N times and reports mean and range per metric.
+// --model=<id> pins one model (no fallbacks), so runs are comparable.
+const arg = (k: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.split("=")[1];
+const set = arg("set") ?? "tuning";
+const SETS: Record<string, { dir: string; prefix: string; audit: string; out: string }> = {
+  tuning: { dir: "tests/fixtures", prefix: "", audit: "audit.csv", out: "llm-eval" },
+  heldout: { dir: "tests/fixtures/heldout", prefix: "H", audit: "audit.csv", out: "llm-eval-heldout" },
+  heldout2: { dir: "tests/fixtures/heldout2", prefix: "K", audit: "labels-human.csv", out: "llm-eval-heldout2" },
+};
+if (!SETS[set]) throw new Error(`Unknown --set=${set}`);
+const dir = path.join(root, SETS[set].dir);
+const prefix = SETS[set].prefix;
+const runs = Math.max(1, Number(arg("runs") ?? 1));
+const pinned = arg("model");
+const outName = `${SETS[set].out}${pinned ? `-${pinned}` : ""}${runs > 1 ? `-runs${runs}` : ""}.json`;
 const ids = Object.values(AUDIT_COLUMNS) as DecisionId[];
 const short: Record<string, string> = {
   pages: "Pg", features: "Ft", content_owner: "Co", deadline: "Dl",
@@ -45,14 +57,17 @@ const letter = { confirmed: "C", unclear: "U", missing: "M" } as const;
 
 async function main() {
   const { analyze } = await import("../lib/pipeline");
-  const { getExtractor } = await import("../lib/llm");
+  const { getExtractor, GeminiExtractor } = await import("../lib/llm");
   const { locateQuote } = await import("../lib/verify");
-  const extractor = getExtractor();
+  const extractor =
+    pinned && process.env.GEMINI_API_KEY ? new GeminiExtractor(process.env.GEMINI_API_KEY, [pinned]) : getExtractor();
   if (!extractor) {
     console.error("GEMINI_API_KEY is not set (put it in .env.local). Aborting.");
     process.exit(1);
   }
-  const rows = readAudit(readFileSync(path.join(dir, "audit.csv"), "utf8"));
+  const ex = extractor;
+  const rows = readAudit(readFileSync(path.join(dir, SETS[set].audit), "utf8"));
+  if (rows.some((r) => Object.values(r.marks).some((m) => !m))) throw new Error(`${SETS[set].audit} has empty labels`);
 
   type Row = {
     n: number; title: string; model?: string; ms: number; degraded: boolean; reason?: string;
@@ -60,6 +75,7 @@ async function main() {
     unverifiedConfirmed: number; questions: number;
     cells: Record<string, { audit: AuditMark; got: "C" | "U" | "M" }>;
   };
+  async function runOnce(run: number) {
   const results: Row[] = [];
 
   const delayArg = process.argv.find((a) => a.startsWith("--delay="));
@@ -116,7 +132,7 @@ async function main() {
   const modelsUsed: Record<string, number> = {};
   for (const r of live) if (r.model) modelsUsed[r.model] = (modelsUsed[r.model] ?? 0) + 1;
   const summary = {
-    model: extractor.model,
+    model: ex.model,
     modelsUsed,
     requests: results.length,
     fallbacks: results.length - live.length,
@@ -134,11 +150,59 @@ async function main() {
     latencyMs: { p50: q(0.5), p95: q(0.95), max: lat[lat.length - 1] },
     date: new Date().toISOString().slice(0, 10),
   };
+  if (runs > 1) console.log(`run ${run}: mention ${(summary.mentionAgreement * 100).toFixed(0)}%  open-gap recall ${(summary.openGapRecall * 100).toFixed(0)}%  confirmed precision ${(summary.confirmedPrecision * 100).toFixed(0)}%  false conf ${summary.falseConfirmations}  fallbacks ${summary.fallbacks}`);
+  return { summary, perDecision, results, live };
+  }
+
+  const all: Awaited<ReturnType<typeof runOnce>>[] = [];
+  for (let r = 1; r <= runs; r++) all.push(await runOnce(r));
+  const { summary, perDecision, results, live } = all[all.length - 1];
+  const stat = (f: (x: (typeof all)[number]["summary"]) => number) => {
+    const v = all.map((a) => f(a.summary));
+    return { mean: v.reduce((a, b) => a + b, 0) / v.length, min: Math.min(...v), max: Math.max(...v), values: v };
+  };
+  // Per decision: gap recall (open gaps kept open) and confirmed precision (Confirmed where the audit says Y/P), pooled over runs.
+  const pooled = ids.map((id) => {
+    const ds = all.map((a) => a.perDecision.find((d) => d.id === id)!);
+    const t = (k: "openCaught" | "openGaps" | "confirmedOk" | "confirmed" | "falseConfirmed") => ds.reduce((a, d) => a + d[k], 0);
+    return {
+      id,
+      gapRecall: t("openGaps") ? t("openCaught") / t("openGaps") : null,
+      confirmedPrecision: t("confirmed") ? t("confirmedOk") / t("confirmed") : null,
+      falseConfirmed: t("falseConfirmed"),
+    };
+  });
+  const aggregate = runs > 1 ? {
+    runs,
+    model: pinned ?? ex.model,
+    mentionAgreement: stat((s) => s.mentionAgreement),
+    exactAgreement: stat((s) => s.exactAgreement),
+    openGapRecall: stat((s) => s.openGapRecall),
+    confirmedPrecision: stat((s) => s.confirmedPrecision),
+    falseConfirmations: stat((s) => s.falseConfirmations),
+    fallbacks: stat((s) => s.fallbacks),
+    unverifiedConfirmed: all.reduce((a, x) => a + x.summary.unverifiedConfirmed, 0),
+    perDecision: pooled,
+  } : undefined;
 
   mkdirSync(path.join(root, "eval-results"), { recursive: true });
-  writeFileSync(path.join(root, `eval-results/${outName}`), JSON.stringify({ summary, perDecision, results }, null, 2) + "\n");
+  writeFileSync(path.join(root, `eval-results/${outName}`), JSON.stringify(aggregate ? { aggregate, runs: all.map((a) => ({ summary: a.summary, perDecision: a.perDecision })) } : { summary, perDecision, results }, null, 2) + "\n");
 
   const pct = (x: number) => `${(x * 100).toFixed(0)}%`;
+  if (aggregate) {
+    const r = (x: { mean: number; min: number; max: number }, p = true) =>
+      p ? `${pct(x.mean)} (range ${pct(x.min)}–${pct(x.max)})` : `${x.mean.toFixed(1)} (range ${x.min}–${x.max})`;
+    console.log(`\n${runs} runs of ${aggregate.model} on ${set}:
+  Mention agreement      ${r(aggregate.mentionAgreement)}
+  Exact 3-way agreement  ${r(aggregate.exactAgreement)}
+  Open-gap recall        ${r(aggregate.openGapRecall)}
+  Confirmed precision    ${r(aggregate.confirmedPrecision)}
+  False confirmations    ${r(aggregate.falseConfirmations, false)}
+  Fallbacks/run          ${r(aggregate.fallbacks, false)}
+  Unverified confirmed   ${aggregate.unverifiedConfirmed}
+  Saved: eval-results/${outName}`);
+    return;
+  }
   console.log(`\nPer decision (${live.length} requests without fallback)`);
   for (const d of perDecision) {
     console.log(
@@ -147,7 +211,7 @@ async function main() {
     );
   }
   console.log(`
-Full pipeline (primary ${summary.model}; answered by ${JSON.stringify(modelsUsed)}) over ${summary.requests} requests, ${summary.fallbacks} fallbacks
+Full pipeline (primary ${summary.model}; answered by ${JSON.stringify(summary.modelsUsed)}) over ${summary.requests} requests, ${summary.fallbacks} fallbacks
   Mention agreement with audit       ${pct(summary.mentionAgreement)}
   Exact 3-way agreement (C/U/M=Y/P/N) ${pct(summary.exactAgreement)}
   Open-gap recall (N/P left open)    ${pct(summary.openGapRecall)}
