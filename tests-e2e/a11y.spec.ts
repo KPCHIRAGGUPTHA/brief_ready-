@@ -38,3 +38,53 @@ test("review and every tab, reply box, versions, scope check", async ({ page }) 
   await expect(page.getByRole("heading", { name: /requests? found/ })).toBeVisible();
   await expectNoViolations(page, "scope check");
 });
+
+test("keyboard only: analyse, move between tabs with arrows, open and close the reply box", async ({ page }) => {
+  await start(page);
+  await page.getByRole("button", { name: /^Bakery/ }).focus();
+  await page.keyboard.press("Enter");
+  await page.getByLabel(/Paste one project request/).focus();
+  await page.keyboard.press("Control+Enter");
+  const heading = page.getByRole("heading", { name: /^Review:/ });
+  await expect(heading).toBeFocused(); // focus moves to the result
+  await page.getByRole("tab", { name: "Review" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("tab", { name: "Brief" })).toBeFocused();
+  await expect(page.getByRole("tab", { name: "Brief" })).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("End");
+  await expect(page.getByRole("tab", { name: /Client questions/ })).toBeFocused();
+  await page.getByRole("button", { name: "Paste client reply" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Client reply")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByLabel("Client reply")).toHaveCount(0);
+});
+
+test("every element reached with Tab shows a visible focus indicator", async ({ page }) => {
+  await start(page);
+  await analyseSample(page);
+  await page.locator("body").focus();
+  const missing: string[] = [];
+  const seen = new Set<string>();
+  for (let i = 0; i < 60; i++) {
+    await page.keyboard.press("Tab");
+    const info = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null;
+      if (!el || el === document.body) return null;
+      const look = (e: Element) => {
+        const s = getComputedStyle(e);
+        return `${s.outlineStyle}|${s.outlineWidth}|${s.outlineColor}|${s.boxShadow}|${s.borderColor}|${s.backgroundColor}`;
+      };
+      const focused = look(el);
+      el.blur();
+      const plain = look(el);
+      el.focus();
+      return { id: `${el.tagName}#${el.id}.${el.textContent?.trim().slice(0, 25)}`, changed: focused !== plain };
+    });
+    if (!info || seen.has(info.id)) continue;
+    seen.add(info.id);
+    if (!info.changed) missing.push(info.id);
+  }
+  expect(seen.size).toBeGreaterThan(10);
+  expect(missing).toEqual([]);
+});
