@@ -146,10 +146,18 @@ const decisionsIn = (s: string): Set<DecisionId> => {
   return new Set(DECISION_IDS.filter((id) => sig[id].status !== "missing"));
 };
 
-/** Deterministic check that an ask and a locked point are about the same thing. */
-export function matchesPoint(ask: string, p: LockedPoint): boolean {
+/**
+ * Deterministic check that an ask and a locked point are about the same thing.
+ * - In scope: a shared decision keyword, or at least half of the ask's content
+ *   words are in the point (so "add a blog" is never covered by "website").
+ * - Conflict: the same, or the ask names the agreed point in full (e.g. "drop
+ *   the screenshots" against the agreed "screenshots") — a change must at least
+ *   name what it changes.
+ */
+export function matchesPoint(ask: string, p: LockedPoint, kind: "in_scope" | "conflict" = "in_scope"): boolean {
   if (p.decision && decisionsIn(ask).has(p.decision)) return true;
-  return coverage(ask, `${p.label} ${p.quote}`) >= 0.5;
+  if (coverage(ask, `${p.label} ${p.quote}`) >= 0.5) return true;
+  return kind === "conflict" && contentWords(p.quote).length > 0 && coverage(p.quote, ask) === 1;
 }
 
 export function verifyScope(message: string, locked: { points: LockedPoint[]; open: DecisionId[] }, raw: RawScope): Omit<ScopeResult, "degraded" | "model"> {
@@ -173,7 +181,7 @@ export function verifyScope(message: string, locked: { points: LockedPoint[]; op
     };
     if (a.kind === "in_scope" || a.kind === "conflict") {
       const p = locked.points.find((x) => x.id === a.ref);
-      if (!p || !matchesPoint(loc.quote, p)) {
+      if (!p || !matchesPoint(loc.quote, p, a.kind)) {
         asks.push(demote(a.kind === "in_scope" ? `${NOTE_NOT_AGREED}. ${NOTE_NO_MATCH}.` : NOTE_NOT_AGREED));
         continue;
       }

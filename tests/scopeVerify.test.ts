@@ -64,6 +64,9 @@ describe("verifyScope", () => {
   it("matching helpers", () => {
     expect(matchesPoint("We need it by 5 January instead", points[0])).toBe(true); // shared deadline keyword
     expect(coverage("add a blog", "Website website")).toBe(0);
+    const shots = { id: "item:s", label: "Screenshots", quote: "screenshots" };
+    expect(matchesPoint("Also drop the screenshots, we don't need them anymore", shots, "conflict")).toBe(true);
+    expect(matchesPoint("Also drop the screenshots, we don't need them anymore", shots, "in_scope")).toBe(false);
   });
 });
 
