@@ -29,6 +29,6 @@ export async function POST(req: NextRequest) {
   }
 
   // The request text is never logged or stored.
-  const review = await analyze(parsed.data.text, getExtractor());
+  const review = await analyze(parsed.data.text, getExtractor(), undefined, parsed.data.replies);
   return json(review);
 }

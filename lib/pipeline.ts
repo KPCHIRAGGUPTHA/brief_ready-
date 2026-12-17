@@ -8,10 +8,44 @@ import type { Extractor } from "./llm";
 import { buildQuestions } from "./questions";
 import { detectDecisions, findVagueTerms, type DecisionSignal } from "./rules";
 import { DECISION_IDS, type DecisionId, type DecisionState, type Review, type VagueTerm } from "./schema";
+import { combine, segmentAt, type Segment } from "./sources";
 import { NOTE_NOT_MENTIONED, verifyReview } from "./verify";
 
 export const LLM_TIMEOUT_MS = 15_000;
 export const NOTE_RULES_ONLY = "Found by keyword rules (AI step unavailable) — confirm with the client";
+
+/**
+ * Rules over the combined text (request + replies). Anything a rule finds that
+ * is not inside one message body (e.g. a match touching a reply header) is
+ * dropped; every kept span is tagged with the message it came from.
+ */
+function rulesFor(text: string, segments: Segment[]) {
+  const vague = findVagueTerms(text).filter((v) => segmentAt(segments, v.start, v.end));
+  const signals = detectDecisions(text);
+  for (const id of DECISION_IDS) {
+    const s = signals[id];
+    if (s.status !== "missing" && s.start !== undefined && s.end !== undefined && !segmentAt(segments, s.start, s.end)) {
+      signals[id] = { status: "missing" };
+    }
+  }
+  return { vague, signals };
+}
+
+/** Tag every located item/decision with the message its quote is in (only when there are replies). */
+function tagSources(review: Review, segments: Segment[]): Review {
+  if (segments.length < 2) return review;
+  const tag = <T extends { start?: number; end?: number; source?: string }>(x: T): T => {
+    if (x.source || x.start === undefined || x.end === undefined) return x;
+    const seg = segmentAt(segments, x.start, x.end);
+    return seg ? { ...x, source: seg.id } : x;
+  };
+  return {
+    ...review,
+    items: review.items.map(tag),
+    decisions: Object.fromEntries(DECISION_IDS.map((id) => [id, tag(review.decisions[id])])) as Review["decisions"],
+    replies: segments.length - 1,
+  };
+}
 
 export function rulesOnlyReview(
   text: string,
@@ -41,20 +75,32 @@ export function rulesOnlyReview(
 
 class TimeoutError extends Error {}
 
+/** Rules-only review of a request plus replies (used offline and when the AI step fails). */
+export function rulesOnlyConversation(
+  request: string,
+  replies: string[],
+  reason: NonNullable<Review["degradedReason"]>,
+): Review {
+  const { text, segments } = combine(request, replies);
+  const { vague, signals } = rulesFor(text, segments);
+  return tagSources(rulesOnlyReview(text, reason, vague, signals), segments);
+}
+
 export async function analyze(
-  text: string,
+  request: string,
   extractor: Extractor | null,
   timeoutMs = LLM_TIMEOUT_MS,
+  replies: string[] = [],
 ): Promise<Review> {
-  const vague = findVagueTerms(text);
-  const signals = detectDecisions(text);
-  if (!extractor) return rulesOnlyReview(text, "no_key", vague, signals);
+  const { text, segments } = combine(request, replies);
+  const { vague, signals } = rulesFor(text, segments);
+  if (!extractor) return tagSources(rulesOnlyReview(text, "no_key", vague, signals), segments);
 
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const raw = await Promise.race([
-      extractor.extract(text, controller.signal),
+      extractor.extract(request, controller.signal, replies),
       new Promise<never>((_, reject) => {
         timer = setTimeout(() => {
           controller.abort();
@@ -62,8 +108,8 @@ export async function analyze(
         }, timeoutMs);
       }),
     ]);
-    const { items, decisions, stats } = verifyReview(text, raw, signals);
-    return {
+    const { items, decisions, stats } = verifyReview(text, raw, signals, segments);
+    return tagSources({
       items,
       decisions,
       vagueTerms: vague,
@@ -72,11 +118,11 @@ export async function analyze(
       degraded: false,
       model: raw.usedModel ?? extractor.model,
       verifier: stats,
-    };
+    }, segments);
   } catch (e) {
     // Never log the request text; the error class and message are enough.
     console.warn(`[analyze] LLM step failed: ${e instanceof TimeoutError ? "timeout" : (e as Error)?.name}`);
-    return rulesOnlyReview(text, e instanceof TimeoutError ? "timeout" : "error", vague, signals);
+    return tagSources(rulesOnlyReview(text, e instanceof TimeoutError ? "timeout" : "error", vague, signals), segments);
   } finally {
     clearTimeout(timer);
   }

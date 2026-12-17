@@ -14,6 +14,7 @@
  * in the text the user pasted.
  */
 import { findVagueTerms, type DecisionSignal } from "./rules";
+import { locateInSegments, segmentCaches, type Segment } from "./sources";
 import {
   DECISION_IDS,
   type DecisionId,
@@ -25,6 +26,7 @@ import {
 export const REASON_NOT_FOUND = "Quote not found in request — needs confirmation";
 export const REASON_VAGUE_ONLY = "Supported only by vague wording — needs confirmation";
 export const REASON_NO_QUOTE = "No supporting quote in the request";
+export const REASON_AGREEMENT_ONLY = "A bare agreement (\"yes\", \"ok\") doesn't state the fact — needs confirmation";
 export const NOTE_NOT_MENTIONED = "Not mentioned in the request";
 export const NOTE_RULES_HINT = "Keyword rules found a possible mention — check it with the client";
 
@@ -132,6 +134,17 @@ export function isVagueOnly(quote: string): boolean {
   return words.every((w) => STOP_WORDS.has(w));
 }
 
+const src = (loc: Located) => ("source" in loc ? { source: (loc as Located & { source: string }).source } : {});
+
+const AGREEMENT = /^(?:yes|yeah|yep|ok|okay|sure|fine|agreed|correct|right|great|perfect|sounds good|that works|no problem|go ahead|confirmed)(?:[\s,.!]+(?:yes|ok|okay|sure|fine|thanks|thank you|great|perfect|sounds good|that works))*[\s,.!]*$/i;
+
+/** True if the quote only agrees ("yes", "ok, sounds good") without stating any fact. */
+export function isAgreementOnly(quote: string): boolean {
+  return AGREEMENT.test(quote.trim());
+}
+
+const weakEvidence = (q: string) => (isVagueOnly(q) ? REASON_VAGUE_ONLY : isAgreementOnly(q) ? REASON_AGREEMENT_ONLY : null);
+
 export interface VerifyResult {
   items: Item[];
   decisions: Record<DecisionId, DecisionState>;
@@ -143,12 +156,18 @@ export function verifyReview(
   text: string,
   raw: RawReview,
   ruleSignals?: Record<DecisionId, DecisionSignal>,
+  segments?: Segment[],
 ): VerifyResult {
-  const T = normalise(text);
   const stats = { downgraded: 0 };
+  // With client replies, a quote must sit inside ONE message (newest first);
+  // without, the whole text is the request.
+  const caches = segments && segments.length > 1 ? segmentCaches(text, segments) : null;
+  const T = caches ? null : normalise(text);
+  const find = (q: string | undefined) =>
+    caches ? locateInSegments(text, segments!, q, caches) : locateQuote(text, q, T!);
 
   const items: Item[] = raw.items.map((r, i) => {
-    const loc = locateQuote(text, r.quote, T);
+    const loc = find(r.quote);
     const base: Item = {
       id: `item-${i + 1}`,
       kind: r.kind,
@@ -158,16 +177,17 @@ export function verifyReview(
       reason: r.reason || undefined,
     };
     const withQuote = (item: Item): Item =>
-      loc ? { ...item, quote: loc.quote, start: loc.start, end: loc.end } : item;
+      loc ? { ...item, quote: loc.quote, start: loc.start, end: loc.end, ...src(loc) } : item;
 
     if (r.status === "confirmed") {
       if (!loc) {
         stats.downgraded++;
         return { ...base, status: "unclear", reason: REASON_NOT_FOUND };
       }
-      if (isVagueOnly(loc.quote)) {
+      const weak = weakEvidence(loc.quote);
+      if (weak) {
         stats.downgraded++;
-        return withQuote({ ...base, status: "unclear", reason: REASON_VAGUE_ONLY });
+        return withQuote({ ...base, status: "unclear", reason: weak });
       }
       return withQuote(base);
     }
@@ -185,7 +205,7 @@ export function verifyReview(
   const decisions = {} as Record<DecisionId, DecisionState>;
   for (const id of DECISION_IDS) {
     const r = raw.decisions.find((d) => d.id === id);
-    const loc = r ? locateQuote(text, r.quote, T) : null;
+    const loc = r ? find(r.quote) : null;
     const note = r?.note || undefined;
     let state: DecisionState;
 
@@ -194,11 +214,11 @@ export function verifyReview(
     } else if (!loc) {
       if (r.status === "confirmed") stats.downgraded++;
       state = { status: "missing", note: NOTE_NOT_MENTIONED };
-    } else if (r.status === "confirmed" && isVagueOnly(loc.quote)) {
+    } else if (r.status === "confirmed" && weakEvidence(loc.quote)) {
       stats.downgraded++;
-      state = { status: "unclear", quote: loc.quote, start: loc.start, end: loc.end, note: REASON_VAGUE_ONLY };
+      state = { status: "unclear", quote: loc.quote, start: loc.start, end: loc.end, note: weakEvidence(loc.quote)!, ...src(loc) };
     } else {
-      state = { status: r.status, quote: loc.quote, start: loc.start, end: loc.end, note };
+      state = { status: r.status, quote: loc.quote, start: loc.start, end: loc.end, note, ...src(loc) };
     }
 
     // The deterministic rules can still surface a mention the model missed,

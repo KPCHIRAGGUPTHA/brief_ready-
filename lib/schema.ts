@@ -70,6 +70,8 @@ export const ItemSchema = z.object({
   /** Offsets of the verified quote in the original request (set by the verifier only). */
   start: z.number().int().nonnegative().optional(),
   end: z.number().int().nonnegative().optional(),
+  /** Which text the quote was found in: "request" or "reply-N". */
+  source: z.string().optional(),
 });
 export type Item = z.infer<typeof ItemSchema>;
 
@@ -79,6 +81,7 @@ export const DecisionStateSchema = z.object({
   note: z.string().optional(),
   start: z.number().int().nonnegative().optional(),
   end: z.number().int().nonnegative().optional(),
+  source: z.string().optional(),
 });
 export type DecisionState = z.infer<typeof DecisionStateSchema>;
 
@@ -101,6 +104,8 @@ export const ReviewSchema = z.object({
   model: z.string().optional(),
   /** How many model claims the quote verifier downgraded. */
   verifier: z.object({ downgraded: z.number().int() }).optional(),
+  /** Number of client replies analysed together with the request (0 or absent = the request alone). */
+  replies: z.number().int().nonnegative().optional(),
 });
 export type Review = z.infer<typeof ReviewSchema>;
 
@@ -134,15 +139,29 @@ export const RawReviewSchema = z.object({
 });
 export type RawReview = z.infer<typeof RawReviewSchema>;
 
-/** API input: one pasted request, 1–5000 characters. */
-export const AnalyzeInputSchema = z.object({
-  text: z
-    .string()
-    .transform((s) => s.trim())
-    .pipe(
-      z
-        .string()
-        .min(1, "Paste a project request first.")
-        .max(5000, "Requests are limited to 5,000 characters."),
-    ),
-});
+/** API input: one pasted request (1–5000 characters), plus up to 4 client replies. */
+export const AnalyzeInputSchema = z
+  .object({
+    text: z
+      .string()
+      .transform((s) => s.trim())
+      .pipe(
+        z
+          .string()
+          .min(1, "Paste a project request first.")
+          .max(5000, "Requests are limited to 5,000 characters."),
+      ),
+    replies: z
+      .array(
+        z
+          .string()
+          .transform((s) => s.trim())
+          .pipe(z.string().min(1, "A client reply is empty.").max(5000, "Each reply is limited to 5,000 characters.")),
+      )
+      .max(4, "At most 4 client replies.")
+      .optional()
+      .default([]),
+  })
+  .refine((v) => v.text.length + v.replies.reduce((a, r) => a + r.length, 0) <= 15000, {
+    message: "The request and replies together are limited to 15,000 characters.",
+  });

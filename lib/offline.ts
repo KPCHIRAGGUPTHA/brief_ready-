@@ -4,9 +4,9 @@
  * (rules, verifier helpers, questions); `pipeline.ts` only imports a *type*
  * from `llm.ts`, so the Gemini SDK is never bundled into the client by this.
  */
-import { rulesOnlyReview } from "./pipeline";
+import { rulesOnlyConversation } from "./pipeline";
 import type { Review } from "./schema";
 
-export function offlineReview(text: string): Review {
-  return rulesOnlyReview(text.trim(), "offline");
+export function offlineReview(text: string, replies: string[] = []): Review {
+  return rulesOnlyConversation(text.trim(), replies.map((r) => r.trim()), "offline");
 }
