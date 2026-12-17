@@ -14,30 +14,38 @@ async function expectNoViolations(page: Page, where: string) {
   expect(summary, `axe violations on ${where}`).toEqual([]);
 }
 
-test("input screen", async ({ page }) => {
-  await start(page);
-  await expectNoViolations(page, "input");
-});
+for (const theme of ["dark", "light"] as const) {
+  test.describe(`${theme} theme`, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.addInitScript((t) => localStorage.setItem("briefready:v1:theme", t), theme);
+    });
 
-test("review and every tab, reply box, versions, scope check", async ({ page }) => {
-  await start(page);
-  await analyseSample(page);
-  await expectNoViolations(page, "review");
-  for (const name of ["Brief", /Checklist/, /Client questions/]) {
-    await page.getByRole("tab", { name }).click();
-    await expectNoViolations(page, `tab ${name}`);
-  }
-  await page.getByRole("button", { name: "Paste client reply" }).click();
-  await expectNoViolations(page, "reply box");
-  await page.getByRole("button", { name: "Cancel" }).click();
-  await addReply(page, "Please use WordPress. Two rounds of revisions.");
-  await expectNoViolations(page, "v2 with What changed");
-  await page.getByRole("button", { name: "Lock as agreed" }).click();
-  await page.getByLabel("Paste a later message from the client").fill("Can you also add a blog? We need it by 5 January instead.");
-  await page.getByRole("button", { name: "Check against the brief" }).click();
-  await expect(page.getByRole("heading", { name: /requests? found/ })).toBeVisible();
-  await expectNoViolations(page, "scope check");
-});
+    test("input screen", async ({ page }) => {
+      await start(page);
+      await expectNoViolations(page, "input");
+    });
+
+    test("review and every tab, reply box, versions, scope check", async ({ page }) => {
+      await start(page);
+      await analyseSample(page);
+      await expectNoViolations(page, "review");
+      for (const name of ["Brief", /Checklist/, /Client questions/]) {
+        await page.getByRole("tab", { name }).click();
+        await expectNoViolations(page, `tab ${name}`);
+      }
+      await page.getByRole("button", { name: "Paste client reply" }).click();
+      await expectNoViolations(page, "reply box");
+      await page.getByRole("button", { name: "Cancel" }).click();
+      await addReply(page, "Please use WordPress. Two rounds of revisions.");
+      await expectNoViolations(page, "v2 with What changed");
+      await page.getByRole("button", { name: "Lock as agreed" }).click();
+      await page.getByLabel("Paste a later message from the client").fill("Can you also add a blog? We need it by 5 January instead.");
+      await page.getByRole("button", { name: "Check against the brief" }).click();
+      await expect(page.getByRole("heading", { name: /requests? found/ })).toBeVisible();
+      await expectNoViolations(page, "scope check");
+    });
+  });
+}
 
 test("keyboard only: analyse, move between tabs with arrows, open and close the reply box", async ({ page }) => {
   await start(page);
@@ -87,4 +95,17 @@ test("every element reached with Tab shows a visible focus indicator", async ({ 
   }
   expect(seen.size).toBeGreaterThan(10);
   expect(missing).toEqual([]);
+});
+
+test("theme switch: a labelled switch, applied at once, kept after a reload", async ({ page }) => {
+  await start(page);
+  const sw = page.getByRole("switch", { name: "Dark theme" });
+  await expect(sw).toHaveAttribute("aria-checked", "true");
+  await sw.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(sw).toHaveAttribute("aria-checked", "false");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.getByRole("switch", { name: "Dark theme" }).press("Enter"); // keyboard works too
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });

@@ -17,6 +17,7 @@ For each step, write **OK** or what you actually heard in the Result column. Any
 | # | Do this | You should hear (roughly) | Result |
 |---|---|---|---|
 | 1 | Load the page and wait | The page title "BriefReady: an honest brief…", then the main heading. If the intro animation plays, press any key to skip it | |
+| 1b | **Tab** to the round switch at the top right and press **Space** | "Dark theme, switch, on". After Space: "off", and the page turns light. Press Space again to go back | |
 | 2 | Press **H** a few times | Headings in order, including "Project request" | |
 | 3 | **Tab** to the big text box | "Paste one project request…, edit, multi line", plus the help text | |
 | 4 | **Tab** on to the Offline checkbox | "Offline, checkbox, not checked", plus "(no AI, nothing leaves this browser)" | |

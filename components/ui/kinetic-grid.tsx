@@ -100,12 +100,17 @@ export function KineticGrid({ className, children }: { className?: string; child
     const draw = (now: number) => {
       void now;
       ctx.clearRect(0, 0, w, h);
+      // Warm orange on the dark theme, a deeper orange on the light one.
+      const light = document.documentElement.dataset.theme === "light";
+      const base = light ? "rgba(194,65,12,0.08)" : "rgba(255,170,120,0.09)";
+      const hot = light ? "194,65,12" : "255,138,76";
+      const dot = light ? "194,65,12" : "255,190,150";
       const px = (c: number, r: number) => (c - 1) * SPACING + ox[r * cols + c];
       const py = (c: number, r: number) => (r - 1) * SPACING + oy[r * cols + c];
 
       ctx.lineWidth = 1;
       // Base lines.
-      ctx.strokeStyle = "rgba(255,170,120,0.09)";
+      ctx.strokeStyle = base;
       ctx.beginPath();
       for (let r = 0; r < rows; r++) {
         ctx.moveTo(px(0, r), py(0, r));
@@ -125,18 +130,18 @@ export function KineticGrid({ className, children }: { className?: string; child
           if (c + 1 < cols) {
             const g2 = Math.max(g, glow(px(c + 1, r), py(c + 1, r)));
             if (g2 > 0) {
-              ctx.strokeStyle = `rgba(255,138,76,${0.55 * g2})`;
+              ctx.strokeStyle = `rgba(${hot},${0.55 * g2})`;
               ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(px(c + 1, r), py(c + 1, r)); ctx.stroke();
             }
           }
           if (r + 1 < rows) {
             const g2 = Math.max(g, glow(px(c, r + 1), py(c, r + 1)));
             if (g2 > 0) {
-              ctx.strokeStyle = `rgba(255,138,76,${0.55 * g2})`;
+              ctx.strokeStyle = `rgba(${hot},${0.55 * g2})`;
               ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(px(c, r + 1), py(c, r + 1)); ctx.stroke();
             }
           }
-          ctx.fillStyle = g > 0 ? `rgba(255,190,150,${0.35 + 0.65 * g})` : "rgba(255,190,150,0.18)";
+          ctx.fillStyle = g > 0 ? `rgba(${dot},${0.35 + 0.65 * g})` : `rgba(${dot},${light ? 0.14 : 0.18})`;
           const s = g > 0 ? 1.5 + 1.5 * g : 1.2;
           ctx.beginPath(); ctx.arc(x, y, s, 0, Math.PI * 2); ctx.fill();
         }
@@ -162,8 +167,12 @@ export function KineticGrid({ className, children }: { className?: string; child
       wake();
     };
 
+    // Redraw at once when the theme changes (ThemeToggle), so the ink transition captures the new colours.
+    const onTheme = () => draw(performance.now());
+
     resize();
     window.addEventListener("resize", resize);
+    window.addEventListener("briefready:theme", onTheme);
     if (!reduce) {
       window.addEventListener("pointermove", onMove, { passive: true });
       window.addEventListener("pointerdown", onDown, { passive: true });
@@ -173,6 +182,7 @@ export function KineticGrid({ className, children }: { className?: string; child
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
+      window.removeEventListener("briefready:theme", onTheme);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
       document.documentElement.removeEventListener("pointerleave", onLeave);
@@ -181,11 +191,11 @@ export function KineticGrid({ className, children }: { className?: string; child
   }, []);
 
   return (
-    <div className={cn("relative min-h-screen w-full bg-neutral-950", className)}>
+    <div className={cn("kinetic-bg relative min-h-screen w-full bg-neutral-950", className)}>
       <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0" />
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgb(10_10_10/0.85))]"
+        className="kinetic-vignette pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgb(10_10_10/0.85))]"
       />
       <div className="relative z-10">{children}</div>
     </div>

@@ -6,7 +6,7 @@ This file records how BriefReady was checked against WCAG 2.2 level AA in Round 
 
 | Check | How | Where it runs |
 |---|---|---|
-| Automated WCAG 2.0/2.1/2.2 A + AA rules (axe-core) | `tests-e2e/a11y.spec.ts`. It runs axe on every screen of the journey: the input screen, the review, the Brief, Checklist and Questions tabs, the reply box, v2 with "What changed", and the Scope check with results. Any violation fails the run. | `npm run test:e2e`, in CI on every push, on desktop (1280 px) and phone (Pixel 7) |
+| Automated WCAG 2.0/2.1/2.2 A + AA rules (axe-core) | `tests-e2e/a11y.spec.ts`. In **both the dark and the light theme**, it runs axe on every screen of the journey: the input screen, the review, the Brief, Checklist and Questions tabs, the reply box, v2 with "What changed", and the Scope check with results. Any violation fails the run. | `npm run test:e2e`, in CI on every push, on desktop (1280 px) and phone (Pixel 7) |
 | Keyboard only | The same file. It picks a sample, analyses with Ctrl+Enter, checks that focus moves to the result heading, moves through the tabs with the arrow keys and Home/End, opens the reply box (focus goes into it) and closes it with Escape. | CI |
 | Visible focus | The same file. It presses Tab through the whole review screen (more than 10 stops) and checks that every element looks different when focused. | CI |
 | Contrast | axe's `color-contrast` rule on every screen above, including the highlights, the status badges and the orange-on-black buttons. | CI |
@@ -25,6 +25,7 @@ This file records how BriefReady was checked against WCAG 2.2 level AA in Round 
 | 1.4.11 Non-text contrast | Field borders, focus rings and badge rings are visible on the dark theme. | axe + focus test |
 | 2.1.1 Keyboard | Everything can be done from the keyboard. Ctrl/Cmd+Enter analyses a request, sends a reply or checks a message. The tabs follow the ARIA tab pattern (arrows, Home, End). | e2e keyboard test |
 | 2.1.2 No keyboard trap | Escape closes the reply box. The intro can be skipped with any key and never runs with reduced motion. | e2e |
+| 2.3.3 Animation from interactions (AAA, met anyway) | The ink-blob theme transition and the moving grid are off with `prefers-reduced-motion`: the theme switches instantly. | e2e (reduced motion) + review |
 | 2.2.2 Pause, stop, hide | The intro is shown once per session, skips on any key or click, and is never shown with `prefers-reduced-motion`. | review |
 | 2.4.3 Focus order | DOM order matches the visual order. After an analysis, focus moves to the result heading. | e2e |
 | 2.4.6 Headings and labels | All controls have descriptive names ("Paste client reply", "Check against the brief", "Copy message"). | axe |
@@ -32,7 +33,7 @@ This file records how BriefReady was checked against WCAG 2.2 level AA in Round 
 | 2.5.8 Target size (minimum) | Buttons and tabs are at least 24 × 24 px. | axe |
 | 3.3.1 Error identification | Empty input, an empty reply, an empty scope message and server or network errors each show a message in `role="alert"`. | e2e |
 | 3.3.2 Labels or instructions | Each text box has a label, a character counter and a short explanation (for example, what counts as In scope). | review |
-| 4.1.2 Name, role, value | Tabs expose `aria-selected`, the version buttons `aria-pressed`, and the reply toggle `aria-expanded`/`aria-controls`. | axe |
+| 4.1.2 Name, role, value | The theme toggle is a `role="switch"` named "Dark theme" with `aria-checked`. Tabs expose `aria-selected`, the version buttons `aria-pressed`, and the reply toggle `aria-expanded`/`aria-controls`. | axe |
 | 4.1.3 Status messages | Progress ("Checking wording…", "Reading the request and the reply…") and notices use `role="status"`; errors use `role="alert"`. | axe + review |
 
 ## Open items

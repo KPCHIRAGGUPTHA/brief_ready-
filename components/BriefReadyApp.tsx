@@ -21,6 +21,7 @@ import { carryOverrides, diffReviews, mergeVersion } from "@/lib/reply";
 import { combine, MAX_REPLIES, MAX_SOURCE_CHARS, MAX_TOTAL_CHARS } from "@/lib/sources";
 import * as storage from "@/lib/storage";
 import { CopyButton } from "./CopyButton";
+import { ThemeToggle } from "./ThemeToggle";
 import { AlertTriangle, Download, Info, Shield, Spinner } from "./Icons";
 import { OriginalPanel, type Span } from "./OriginalPanel";
 import { BriefTab, ChecklistTab, QuestionsTab } from "./OutputTabs";
@@ -472,9 +473,12 @@ export default function BriefReadyApp() {
   return (
     <div className="theme-glass mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:py-10">
       <header className="mb-6">
-        <p data-intro-target className="inline-block text-3xl font-bold tracking-tight text-indigo-700 sm:text-4xl">
-          BriefReady
-        </p>
+        <div className="flex items-center justify-between gap-4">
+          <p data-intro-target className="inline-block text-3xl font-bold tracking-tight text-indigo-700 sm:text-4xl">
+            BriefReady
+          </p>
+          <ThemeToggle />
+        </div>
         <h1 className="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">
           Know exactly what your client said, and what they didn&apos;t.
         </h1>

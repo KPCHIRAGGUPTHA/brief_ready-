@@ -7,6 +7,9 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
+// Keep the key in sync with THEME_KEY in components/ThemeToggle.tsx. Dark is the default.
+const THEME_SCRIPT = `try{if(localStorage.getItem("briefready:v1:theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}`;
+
 // Keep the key in sync with INTRO_KEY in components/Intro.tsx.
 const INTRO_SCRIPT = `try{if(sessionStorage.getItem("briefready:intro-seen")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.intro="skip"}catch(e){document.documentElement.dataset.intro="skip"}`;
 
@@ -24,11 +27,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // data-intro is set by the inline script before hydration, hence suppressHydrationWarning.
+    // data-intro and data-theme are set by the inline scripts before hydration, hence suppressHydrationWarning.
     <html lang="en" className={`${geistSans.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         {/* Decide before first paint whether the intro plays, so it never flashes. */}
         <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
+        {/* Apply the saved theme before first paint, so the page never flashes the other one. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col bg-neutral-950 text-slate-900">{children}</body>
     </html>
