@@ -1,0 +1,32 @@
+{
+  "request": "Portfolio website for my photography with a gallery, an about page and a booking form. Deadline end of May.",
+  "replies": [],
+  "points": [
+    {
+      "id": "item:gallery",
+      "label": "Gallery",
+      "quote": "a gallery"
+    },
+    {
+      "id": "item:booking",
+      "label": "Booking form",
+      "quote": "a booking form"
+    },
+    {
+      "id": "decision:deadline",
+      "label": "Deadline",
+      "quote": "Deadline end of May",
+      "decision": "deadline"
+    }
+  ],
+  "open": [
+    "pages",
+    "features",
+    "content_owner",
+    "budget",
+    "platform",
+    "hosting_domain",
+    "definition_of_done",
+    "revisions"
+  ]
+}

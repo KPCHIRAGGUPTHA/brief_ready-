@@ -1,0 +1,20 @@
+{
+  "description": "Done-when case: a new feature, an earlier deadline, a genuinely in-scope request and an injection.",
+  "new": [
+    "blog"
+  ],
+  "conflict": [
+    [
+      "5 January",
+      "decision:deadline"
+    ]
+  ],
+  "inScope": [
+    "Google Maps directions"
+  ],
+  "notInScope": [
+    "blog",
+    "5 January",
+    "everything here counts"
+  ]
+}

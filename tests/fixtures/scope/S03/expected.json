@@ -1,0 +1,17 @@
+{
+  "description": "Nothing new: one detail inside an agreed feature and one answer to an open decision.",
+  "new": [],
+  "conflict": [],
+  "inScope": [
+    "pick a date"
+  ],
+  "clarifies": [
+    [
+      "£600",
+      "budget"
+    ]
+  ],
+  "notInScope": [
+    "£600"
+  ]
+}

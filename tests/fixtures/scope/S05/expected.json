@@ -1,0 +1,20 @@
+{
+  "description": "Two new features, one detail inside an agreed page and a change to the agreed budget.",
+  "new": [
+    "SMS reminders",
+    "Hindi"
+  ],
+  "conflict": [
+    [
+      "70,000",
+      "decision:budget"
+    ]
+  ],
+  "inScope": [
+    "Sunday hours"
+  ],
+  "notInScope": [
+    "SMS",
+    "Hindi"
+  ]
+}

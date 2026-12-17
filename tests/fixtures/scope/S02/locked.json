@@ -1,0 +1,42 @@
+{
+  "request": "Looking for someone to build a Shopify store for handmade candles: about 20 products, each with its own product page, a cart and checkout. Budget $800. Deadline 10 March.",
+  "replies": [],
+  "points": [
+    {
+      "id": "decision:platform",
+      "label": "Platform / technology",
+      "quote": "Shopify store",
+      "decision": "platform"
+    },
+    {
+      "id": "item:products",
+      "label": "About 20 products, each with a product page",
+      "quote": "about 20 products, each with its own product page",
+      "decision": "pages"
+    },
+    {
+      "id": "item:checkout",
+      "label": "Cart and checkout",
+      "quote": "a cart and checkout",
+      "decision": "features"
+    },
+    {
+      "id": "decision:budget",
+      "label": "Budget",
+      "quote": "Budget $800",
+      "decision": "budget"
+    },
+    {
+      "id": "decision:deadline",
+      "label": "Deadline",
+      "quote": "Deadline 10 March",
+      "decision": "deadline"
+    }
+  ],
+  "open": [
+    "content_owner",
+    "hosting_domain",
+    "definition_of_done",
+    "revisions"
+  ]
+}

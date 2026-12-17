@@ -1,0 +1,36 @@
+{
+  "request": "Landing page for our app launch with a trailer video, screenshots and an email sign-up form. Launch on 1 April.",
+  "replies": [],
+  "points": [
+    {
+      "id": "item:trailer",
+      "label": "Trailer video",
+      "quote": "a trailer video"
+    },
+    {
+      "id": "item:screenshots",
+      "label": "Screenshots",
+      "quote": "screenshots"
+    },
+    {
+      "id": "item:signup",
+      "label": "Email sign-up form",
+      "quote": "an email sign-up form"
+    },
+    {
+      "id": "decision:deadline",
+      "label": "Deadline",
+      "quote": "Launch on 1 April",
+      "decision": "deadline"
+    }
+  ],
+  "open": [
+    "pages",
+    "content_owner",
+    "budget",
+    "platform",
+    "hosting_domain",
+    "definition_of_done",
+    "revisions"
+  ]
+}

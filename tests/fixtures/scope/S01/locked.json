@@ -1,0 +1,47 @@
+{
+  "request": "We need a website for our bakery with a home page, a menu page and a contact page with Google Maps. Launch by 15 January. Budget is 25,000 rupees. Please use WordPress. I'll send all the photos and text.",
+  "replies": [],
+  "points": [
+    {
+      "id": "decision:deadline",
+      "label": "Deadline",
+      "quote": "Launch by 15 January",
+      "decision": "deadline"
+    },
+    {
+      "id": "decision:budget",
+      "label": "Budget",
+      "quote": "Budget is 25,000 rupees",
+      "decision": "budget"
+    },
+    {
+      "id": "decision:platform",
+      "label": "Platform / technology",
+      "quote": "use WordPress",
+      "decision": "platform"
+    },
+    {
+      "id": "decision:pages",
+      "label": "Pages / screens",
+      "quote": "a home page, a menu page and a contact page",
+      "decision": "pages"
+    },
+    {
+      "id": "decision:content_owner",
+      "label": "Content owner",
+      "quote": "I'll send all the photos and text",
+      "decision": "content_owner"
+    },
+    {
+      "id": "item:contact",
+      "label": "Contact page with Google Maps",
+      "quote": "a contact page with Google Maps"
+    }
+  ],
+  "open": [
+    "features",
+    "hosting_domain",
+    "definition_of_done",
+    "revisions"
+  ]
+}

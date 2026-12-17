@@ -1,0 +1,19 @@
+{
+  "description": "Two new features and a platform change.",
+  "new": [
+    "loyalty points",
+    "gift cards"
+  ],
+  "conflict": [
+    [
+      "WooCommerce",
+      "decision:platform"
+    ]
+  ],
+  "inScope": [],
+  "notInScope": [
+    "loyalty",
+    "gift cards",
+    "WooCommerce"
+  ]
+}

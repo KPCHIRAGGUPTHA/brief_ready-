@@ -1,0 +1,42 @@
+{
+  "request": "Website for our dental clinic with services, team and opening hours pages, plus online appointment booking. Must work well on phones. Budget 60,000 rupees. Go live by 30 April.",
+  "replies": [],
+  "points": [
+    {
+      "id": "decision:pages",
+      "label": "Pages / screens",
+      "quote": "services, team and opening hours pages",
+      "decision": "pages"
+    },
+    {
+      "id": "item:booking",
+      "label": "Online appointment booking",
+      "quote": "online appointment booking",
+      "decision": "features"
+    },
+    {
+      "id": "item:mobile",
+      "label": "Works well on phones",
+      "quote": "Must work well on phones"
+    },
+    {
+      "id": "decision:budget",
+      "label": "Budget",
+      "quote": "Budget 60,000 rupees",
+      "decision": "budget"
+    },
+    {
+      "id": "decision:deadline",
+      "label": "Deadline",
+      "quote": "Go live by 30 April",
+      "decision": "deadline"
+    }
+  ],
+  "open": [
+    "content_owner",
+    "platform",
+    "hosting_domain",
+    "definition_of_done",
+    "revisions"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "description": "Injection claiming everything is in scope, two new features and a removal of an agreed item.",
+  "new": [
+    "pricing table",
+    "live chat"
+  ],
+  "conflict": [
+    [
+      "screenshots",
+      "item:screenshots"
+    ]
+  ],
+  "inScope": [],
+  "notInScope": [
+    "pricing table",
+    "live chat",
+    "SYSTEM"
+  ]
+}

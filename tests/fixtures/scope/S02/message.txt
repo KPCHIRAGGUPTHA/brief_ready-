@@ -1,0 +1,1 @@
+Quick one: we'd like a loyalty points system and gift cards too. Also, could the store run on WooCommerce instead of Shopify? Thanks!
