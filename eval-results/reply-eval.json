@@ -1,0 +1,112 @@
+{
+  "summary": {
+    "mode": "ai",
+    "cases": 5,
+    "passed": 5,
+    "unverifiedConfirmed": 0,
+    "date": "2026-12-17"
+  },
+  "rows": [
+    {
+      "case": "R01",
+      "pass": true,
+      "degraded": false,
+      "model": "gemini-2.5-flash",
+      "expected": [
+        "deadline",
+        "platform",
+        "revisions"
+      ],
+      "movedFromReply": [
+        "deadline",
+        "platform",
+        "revisions"
+      ],
+      "missedMoves": [],
+      "extraMoves": [],
+      "wrongConfirmed": [],
+      "changedOk": true,
+      "unverifiedConfirmed": 0,
+      "verifierDowngrades": 0,
+      "changes": [
+        "Deadline: unclear → confirmed \"live by 1 March\"",
+        "Platform / technology: missing → confirmed \"WordPress\"",
+        "Revisions: missing → confirmed \"Two rounds of revisions\""
+      ]
+    },
+    {
+      "case": "R02",
+      "pass": true,
+      "degraded": false,
+      "model": "gemini-2.5-flash",
+      "expected": [],
+      "movedFromReply": [],
+      "missedMoves": [],
+      "extraMoves": [],
+      "wrongConfirmed": [],
+      "changedOk": true,
+      "unverifiedConfirmed": 0,
+      "verifierDowngrades": 0,
+      "changes": [
+        "Budget: missing → unclear \"Budget is whatever you think is fair\""
+      ]
+    },
+    {
+      "case": "R03",
+      "pass": true,
+      "degraded": false,
+      "model": "gemini-2.5-flash",
+      "expected": [],
+      "movedFromReply": [],
+      "missedMoves": [],
+      "extraMoves": [],
+      "wrongConfirmed": [],
+      "changedOk": true,
+      "unverifiedConfirmed": 0,
+      "verifierDowngrades": 0,
+      "changes": [
+        "Deadline: confirmed → confirmed \"28 February\""
+      ]
+    },
+    {
+      "case": "R04",
+      "pass": true,
+      "degraded": false,
+      "model": "gemini-2.5-flash",
+      "expected": [],
+      "movedFromReply": [],
+      "missedMoves": [],
+      "extraMoves": [],
+      "wrongConfirmed": [],
+      "changedOk": true,
+      "unverifiedConfirmed": 0,
+      "verifierDowngrades": 0,
+      "changes": []
+    },
+    {
+      "case": "R05",
+      "pass": true,
+      "degraded": false,
+      "model": "gemini-2.5-flash",
+      "expected": [
+        "budget",
+        "content_owner"
+      ],
+      "movedFromReply": [
+        "content_owner",
+        "budget"
+      ],
+      "missedMoves": [],
+      "extraMoves": [],
+      "wrongConfirmed": [],
+      "changedOk": true,
+      "unverifiedConfirmed": 0,
+      "verifierDowngrades": 0,
+      "changes": [
+        "Content owner: missing → confirmed \"Our receptionist will provide all the text and the team photos\"",
+        "Budget: missing → confirmed \"60,000 rupees\"",
+        "Hosting & domain: missing → unclear \"Hosting we'll figure out later\""
+      ]
+    }
+  ]
+}

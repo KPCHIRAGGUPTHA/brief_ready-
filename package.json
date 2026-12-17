@@ -12,7 +12,8 @@
     "eval": "tsx scripts/eval.ts",
     "typecheck": "next typegen && tsc --noEmit",
     "eval:llm": "tsx scripts/eval-llm.ts",
-    "check:results": "tsx scripts/check-results.ts"
+    "check:results": "tsx scripts/check-results.ts",
+    "eval:reply": "tsx scripts/eval-reply.ts"
   },
   "dependencies": {
     "@google/genai": "^3.9.0",
