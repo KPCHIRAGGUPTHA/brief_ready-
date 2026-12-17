@@ -6,7 +6,7 @@ These three improvements were named in the Round 2 submission. The original plan
 |---|---|---|---|
 | 1 | Client reply loop with a version diff | **Done** | `npm run eval:reply`: 5/5 with the live AI. R01, the "done when" case, moves exactly 3 decisions to Confirmed, each quoted from the reply. Unit tests: `tests/reply.test.ts`, `tests/diff.test.ts` |
 | 2 | Scope-creep guard | **Done** | `npm run eval:scope`: 5/5 with the live AI after one rule fix. The first run was 3/5, reported in the README. Unit tests: `tests/scopeVerify.test.ts` |
-| 3 | Measured reliability | **Done, except two parts, stated below** | `tests/adversarial.test.ts` and `check:results` in CI; 3-run evals in `eval-results/*-runs3.json`; `tests/offline.test.ts`; Playwright + axe in CI; [`ACCESSIBILITY.md`](ACCESSIBILITY.md) |
+| 3 | Measured reliability | **Done, except the parts stated below** | `tests/adversarial.test.ts` and `check:results` in CI; 3-run evals in `eval-results/*-runs3.json`; `tests/offline.test.ts`; Playwright + axe in CI; [`ACCESSIBILITY.md`](ACCESSIBILITY.md) |
 
 ## 1. Client reply loop: delivered
 
@@ -43,7 +43,7 @@ These three improvements were named in the Round 2 submission. The original plan
 | CI fails if a published result has an unverified confirmation | **Done** (`npm run check:results`) |
 | 3 runs per model, with per-decision recall and precision | **Done for `gemini-2.5-flash`** on the tuning and held-out sets (README). **Not done for the fallback models:** the free-tier quota of `gemini-3.5-flash` (a few requests per minute and per day) can't cover 3 × 39 calls. The fallback models answer only when 2.5-flash is rate-limited |
 | Targeted prompt and rule work on content owner and definition of done | **Investigated on the tuning set; deliberately not tuned.** Across the 3 runs, almost every disagreement on these two decisions is the *cautious* direction: the label says "not stated" but BriefReady marks it Unclear and asks the client a question (for example #1, #2, #6, #12 and #15). Only two are real misses, both content owner, label "partly stated" → Missing: #3 mentions car-listing *photos* and #16 says "I will provide the reference website link". Both labels are debatable. Changing the rules to match two debatable labels would over-fit them, and would make the app ask fewer questions where the client said nothing. The analysis is recorded here instead |
-| Human-labelled held-out set | HELDOUT2_STATUS |
+| Human-labelled held-out set | **In progress (one labeller).** 20 new requests were collected in code by the fixed rule and committed with blank label sheets (`tests/fixtures/heldout2/`). They are labelled by one human (K P Chirag Guptha) before any run. **A second labeller was not available**, so agreement between two people can't be measured. Instead, the same person blind-relabels 10 tuning requests, and Cohen's kappa against the Round 2 labels is reported as a check that the earlier labels can be reproduced |
 | Offline rules-only mode | **Done.** A checkbox next to Analyse. The review, the reply loop and the scope check all run in the browser. Unit and e2e tests show no network call |
 | WCAG 2.2 AA audit | **Done, except the screen-reader pass.** axe runs on every screen, on desktop and phone, in CI: 0 violations. Keyboard-only and visible-focus tests run in CI. Two issues were found and fixed. The NVDA pass was not done (see [`ACCESSIBILITY.md`](ACCESSIBILITY.md)) |
 
