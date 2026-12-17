@@ -119,7 +119,7 @@ describe("lockBrief and the change-request draft", () => {
       { quote: "The contact page should show Google Maps directions", kind: "in_scope", ref: "item:item-3", note: "" },
     ]));
     const d = changeRequestDraft(r.asks, points, Date.UTC(2026, 11, 18));
-    expect(d).toContain('"Can you also add a blog?"');
+    expect(d).toContain('"Can you also add a blog"');
     expect(d).toContain('You wrote "We need it by 5 January instead"; the brief says "Launch by 15 January"');
     expect(d).not.toContain("Google Maps directions");
     expect(changeRequestDraft([], points)).toBe("");

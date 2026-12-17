@@ -6,6 +6,7 @@
  */
 import type { Change } from "./reply";
 import type { Review } from "./schema";
+import type { Locked, ScopeResult } from "./scope";
 import type { Overrides } from "./state";
 
 const PREFIX = "briefready:v1:";
@@ -37,6 +38,18 @@ export interface Version {
   savedAt: number;
 }
 
+/** Scope-creep guard: the brief locked as agreed, and the last message checked against it. */
+export interface ScopeState {
+  locked: Locked;
+  /** The client replies the locked brief was built from (sent so the server can re-check every point). */
+  replies: string[];
+  message: string;
+  checkedMessage: string;
+  result: ScopeResult | null;
+  /** null = follow the generated change-request message. */
+  draft: string | null;
+}
+
 export interface Saved {
   text: string;
   /** The version on screen (kept at the top level so older saves still load). */
@@ -46,6 +59,7 @@ export interface Saved {
   /** All versions, oldest first; absent in saves from before the reply loop. */
   versions?: Version[];
   cur?: number;
+  scope?: ScopeState | null;
 }
 
 /** Versions of a save, migrating saves from before the reply loop to a single v1. */

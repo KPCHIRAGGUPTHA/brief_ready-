@@ -14,7 +14,9 @@ import {
 import { SAMPLES } from "@/lib/samples";
 import { DECISION_IDS, ReviewSchema, type Review } from "@/lib/schema";
 import { derive, emptyOverrides, groupVague, reducer, type Action, type Overrides } from "@/lib/state";
+import { changeRequestDraft } from "@/lib/changeRequest";
 import { offlineReview } from "@/lib/offline";
+import { lockBrief, rulesOnlyScope, ScopeResultSchema } from "@/lib/scope";
 import { carryOverrides, diffReviews, mergeVersion } from "@/lib/reply";
 import { combine, MAX_REPLIES, MAX_SOURCE_CHARS, MAX_TOTAL_CHARS } from "@/lib/sources";
 import * as storage from "@/lib/storage";
@@ -23,6 +25,7 @@ import { AlertTriangle, Download, Info, Shield, Spinner } from "./Icons";
 import { OriginalPanel, type Span } from "./OriginalPanel";
 import { BriefTab, ChecklistTab, QuestionsTab } from "./OutputTabs";
 import { ReviewTab } from "./ReviewTab";
+import { ScopeTab } from "./ScopeTab";
 
 const MAX = 5000;
 const TABS = [
@@ -30,6 +33,7 @@ const TABS = [
   { id: "brief", label: "Brief" },
   { id: "checklist", label: "Checklist" },
   { id: "questions", label: "Client questions" },
+  { id: "scope", label: "Scope check" },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
 
@@ -63,6 +67,9 @@ export default function BriefReadyApp() {
   const [replyOpen, setReplyOpen] = useState(false);
   const [replyDraft, setReplyDraft] = useState("");
   const replyRef = useRef<HTMLTextAreaElement | null>(null);
+  // Scope-creep guard: shown once the brief is locked as agreed.
+  const [scope, setScope] = useState<storage.ScopeState | null>(null);
+  const visibleTabs = TABS.filter((t) => t.id !== "scope" || scope);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const resultsRef = useRef<HTMLHeadingElement | null>(null);
 
@@ -74,6 +81,8 @@ export default function BriefReadyApp() {
     setCur(c);
     setReview(vs[c].review);
     dispatch({ type: "load", overrides: { ...emptyOverrides(), ...vs[c].overrides } });
+    setScope(saved.scope ?? null);
+    if (!saved.scope) setTab((t) => (t === "scope" ? "review" : t));
     setNotice(message);
     setResumable(null);
   }
@@ -118,9 +127,9 @@ export default function BriefReadyApp() {
   // Persist edits locally (never on a server).
   useEffect(() => {
     if (review && analyzedText) {
-      storage.save({ text: analyzedText, review, overrides, savedAt: Date.now(), versions: liveVersions, cur });
+      storage.save({ text: analyzedText, review, overrides, savedAt: Date.now(), versions: liveVersions, cur, scope });
     }
-  }, [review, overrides, analyzedText, liveVersions, cur]);
+  }, [review, overrides, analyzedText, liveVersions, cur, scope]);
 
   const replies = useMemo(() => versions[cur]?.replies ?? [], [versions, cur]);
   const conversation = useMemo(() => combine(analyzedText, replies), [analyzedText, replies]);
@@ -152,6 +161,7 @@ export default function BriefReadyApp() {
     setCur(0);
     setReplyOpen(false);
     setReplyDraft("");
+    setScope(null);
     setReview(r);
     dispatch({ type: "load", overrides: emptyOverrides() });
     setTab("review");
@@ -281,6 +291,75 @@ export default function BriefReadyApp() {
     else makeVersion(cur - 1, replies, false);
   }
 
+  function lock() {
+    if (!view) return;
+    const locked = lockBrief(view, cur + 1);
+    setScope({ locked, replies, message: "", checkedMessage: "", result: null, draft: null });
+    setTab("scope");
+    setNotice(
+      `Brief v${cur + 1} locked as agreed (${locked.points.length} points). When the client asks for something later, paste their message in "Scope check".`,
+    );
+  }
+
+  function unlock() {
+    setScope(null);
+    setTab("review");
+    setNotice("Brief unlocked. Lock it again once it is agreed.");
+  }
+
+  async function checkScope() {
+    if (loading || !scope) return;
+    const message = scope.message.trim();
+    if (!message) {
+      setError("Paste the client's new message first.");
+      return;
+    }
+    setError(null);
+    const open = scope.locked.open;
+    let result = null;
+    if (offline) {
+      result = rulesOnlyScope(message, { points: scope.locked.points, open }, "offline");
+    } else {
+      setLoading(true);
+      setElapsed(0);
+      const started = Date.now();
+      const tick = setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 1000);
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 45_000);
+      try {
+        const res = await fetch("/api/scope", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ request: analyzedText, replies: scope.replies, points: scope.locked.points, open, message }),
+          signal: controller.signal,
+        });
+        const json = await res.json().catch(() => null);
+        if (!res.ok) throw new Error(json?.error ?? `The server returned an error (${res.status}).`);
+        const parsed = ScopeResultSchema.safeParse(json);
+        if (!parsed.success) throw new Error("The server sent a scope check in an unexpected format.");
+        result = parsed.data;
+      } catch (e) {
+        const err = e as Error;
+        setError(
+          err.name === "AbortError"
+            ? "The scope check took too long. Please try again."
+            : err.message.startsWith("Failed to fetch")
+              ? "Could not reach the server. Check your connection, or turn on Offline for a rules-only check."
+              : err.message,
+        );
+      } finally {
+        clearTimeout(timer);
+        clearInterval(tick);
+        setLoading(false);
+      }
+    }
+    if (result) setScope((s) => (s ? { ...s, result, checkedMessage: message, draft: null } : s));
+  }
+
+  const scopeDraft = scope?.result
+    ? scope.draft ?? changeRequestDraft(scope.result.asks, scope.locked.points, scope.locked.lockedAt)
+    : "";
+
   function switchVersion(i: number) {
     if (i === cur || !liveVersions[i]) return;
     setVersions(liveVersions);
@@ -294,6 +373,7 @@ export default function BriefReadyApp() {
 
   function newRequest() {
     setReview(null);
+    setScope(null);
     setVersions([]);
     setCur(0);
     setReplyOpen(false);
@@ -319,16 +399,16 @@ export default function BriefReadyApp() {
   }
 
   function onTabKey(e: KeyboardEvent<HTMLButtonElement>) {
-    const idx = TABS.findIndex((t) => t.id === tab);
+    const idx = visibleTabs.findIndex((t) => t.id === tab);
     let next = idx;
-    if (e.key === "ArrowRight") next = (idx + 1) % TABS.length;
-    else if (e.key === "ArrowLeft") next = (idx - 1 + TABS.length) % TABS.length;
+    if (e.key === "ArrowRight") next = (idx + 1) % visibleTabs.length;
+    else if (e.key === "ArrowLeft") next = (idx - 1 + visibleTabs.length) % visibleTabs.length;
     else if (e.key === "Home") next = 0;
-    else if (e.key === "End") next = TABS.length - 1;
+    else if (e.key === "End") next = visibleTabs.length - 1;
     else return;
     e.preventDefault();
-    setTab(TABS[next].id);
-    tabRefs.current[TABS[next].id]?.focus();
+    setTab(visibleTabs[next].id);
+    tabRefs.current[visibleTabs[next].id]?.focus();
   }
 
   const copyText = (): string => {
@@ -342,6 +422,8 @@ export default function BriefReadyApp() {
         return checklistMarkdown(view.checklist, overrides.ticked);
       case "questions":
         return questionsMarkdown(view.questions);
+      case "scope":
+        return scopeDraft;
     }
   };
 
@@ -525,6 +607,16 @@ export default function BriefReadyApp() {
                   }}
                 >
                   Paste client reply
+                </button>
+              )}
+              {!scope && (
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={lock}
+                  title="Save this version as the agreed brief, then check later client messages against it"
+                >
+                  Lock as agreed
                 </button>
               )}
               <button type="button" className="btn-secondary" onClick={newRequest}>
@@ -722,7 +814,7 @@ export default function BriefReadyApp() {
                   aria-label="Draft sections"
                   className="-mx-2 flex max-w-full gap-1 overflow-x-auto overflow-y-hidden px-2 sm:mx-0 sm:px-0"
                 >
-                  {TABS.map((t) => (
+                  {visibleTabs.map((t) => (
                     <button
                       key={t.id}
                       ref={(el) => {
@@ -744,7 +836,12 @@ export default function BriefReadyApp() {
                   ))}
                 </div>
                 <div className="pb-2">
-                  <CopyButton getText={copyText} label={`Copy ${TABS.find((t) => t.id === tab)!.label.toLowerCase()}`} />
+                  {(tab !== "scope" || scopeDraft) && (
+                    <CopyButton
+                      getText={copyText}
+                      label={tab === "scope" ? "Copy message" : `Copy ${TABS.find((t) => t.id === tab)!.label.toLowerCase()}`}
+                    />
+                  )}
                 </div>
               </div>
               <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="p-4">
@@ -762,6 +859,24 @@ export default function BriefReadyApp() {
                 {tab === "brief" && <BriefTab view={view} dispatch={dispatch} version={cur + 1} />}
                 {tab === "checklist" && <ChecklistTab view={view} dispatch={dispatch} ticked={overrides.ticked} />}
                 {tab === "questions" && <QuestionsTab view={view} dispatch={dispatch} />}
+                {tab === "scope" && scope && (
+                  <ScopeTab
+                    locked={scope.locked}
+                    message={scope.message}
+                    setMessage={(m) => setScope((s) => (s ? { ...s, message: m } : s))}
+                    result={scope.result}
+                    checkedMessage={scope.checkedMessage}
+                    onCheck={checkScope}
+                    loading={loading}
+                    elapsed={elapsed}
+                    draft={scopeDraft}
+                    setDraft={(d) => setScope((s) => (s ? { ...s, draft: d } : s))}
+                    draftEdited={scope.draft !== null}
+                    resetDraft={() => setScope((s) => (s ? { ...s, draft: null } : s))}
+                    onUnlock={unlock}
+                    offline={offline}
+                  />
+                )}
               </div>
             </section>
           </div>
