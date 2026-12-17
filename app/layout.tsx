@@ -10,10 +10,16 @@ const geistSans = Geist({
 // Keep the key in sync with INTRO_KEY in components/Intro.tsx.
 const INTRO_SCRIPT = `try{if(sessionStorage.getItem("briefready:intro-seen")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.intro="skip"}catch(e){document.documentElement.dataset.intro="skip"}`;
 
+const TITLE = "BriefReady: an honest brief from a vague project request";
+const DESCRIPTION =
+  "Paste a project request and get a draft brief that keeps confirmed requirements (with exact quotes) apart from unclear wording and missing decisions.";
+
 export const metadata: Metadata = {
-  title: "BriefReady: an honest brief from a vague project request",
-  description:
-    "Paste a project request and get a draft brief that keeps confirmed requirements (with exact quotes) apart from unclear wording and missing decisions.",
+  metadataBase: new URL("https://brief-ready-three.vercel.app"),
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/", siteName: "BriefReady", type: "website" },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
