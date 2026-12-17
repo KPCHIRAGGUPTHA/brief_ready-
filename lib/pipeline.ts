@@ -8,6 +8,7 @@ import type { Extractor } from "./llm";
 import { buildQuestions } from "./questions";
 import { detectDecisions, findVagueTerms, type DecisionSignal } from "./rules";
 import { DECISION_IDS, type DecisionId, type DecisionState, type Review, type VagueTerm } from "./schema";
+import { rulesOnlyScope, verifiedPoints, verifyScope, type ScopeInput, type ScopeResult } from "./scope";
 import { combine, segmentAt, type Segment } from "./sources";
 import { NOTE_NOT_MENTIONED, verifyReview } from "./verify";
 
@@ -123,6 +124,36 @@ export async function analyze(
     // Never log the request text; the error class and message are enough.
     console.warn(`[analyze] LLM step failed: ${e instanceof TimeoutError ? "timeout" : (e as Error)?.name}`);
     return tagSources(rulesOnlyReview(text, e instanceof TimeoutError ? "timeout" : "error", vague, signals), segments);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Scope-creep guard: AI proposal → Zod → verifyScope. Locked points are first
+ * re-checked against the conversation (they come from the browser). Any
+ * failure or timeout gives the rules-only scope check, which never says In scope.
+ */
+export async function scopeCheck(input: ScopeInput, extractor: Extractor | null, timeoutMs = LLM_TIMEOUT_MS): Promise<ScopeResult> {
+  const locked = { points: verifiedPoints(input.request, input.replies, input.points), open: input.open };
+  if (!extractor?.checkScope) return rulesOnlyScope(input.message, locked, "no_key");
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const raw = await Promise.race([
+      extractor.checkScope({ points: locked.points, open: locked.open, message: input.message }, controller.signal),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          controller.abort();
+          reject(new TimeoutError());
+        }, timeoutMs);
+      }),
+    ]);
+    const { asks, stats } = verifyScope(input.message, locked, raw);
+    return { asks, stats, degraded: false, model: raw.usedModel ?? extractor.model };
+  } catch (e) {
+    console.warn(`[scope] LLM step failed: ${e instanceof TimeoutError ? "timeout" : (e as Error)?.name}`);
+    return rulesOnlyScope(input.message, locked, e instanceof TimeoutError ? "timeout" : "error");
   } finally {
     clearTimeout(timer);
   }
