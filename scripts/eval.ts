@@ -17,11 +17,19 @@ import { detectDecisions, findVagueTerms } from "../lib/rules";
 import { DECISION_LABELS, type DecisionId } from "../lib/schema";
 import { AUDIT_COLUMNS, readAudit } from "./audit";
 
-// --set=heldout scores the held-out requests (tests/fixtures/heldout, files H01.txt…).
-const heldout = process.argv.includes("--set=heldout");
-const dir = path.resolve(import.meta.dirname, heldout ? "../tests/fixtures/heldout" : "../tests/fixtures");
-const prefix = heldout ? "H" : "";
-const rows = readAudit(readFileSync(path.join(dir, "audit.csv"), "utf8"));
+// --set=heldout scores the held-out requests (tests/fixtures/heldout, files H01.txt…);
+// --set=heldout2 the human-labelled set (tests/fixtures/heldout2, K01.txt…, labels-human.csv).
+const SETS = {
+  tuning: { dir: "../tests/fixtures", prefix: "", audit: "audit.csv" },
+  heldout: { dir: "../tests/fixtures/heldout", prefix: "H", audit: "audit.csv" },
+  heldout2: { dir: "../tests/fixtures/heldout2", prefix: "K", audit: "labels-human.csv" },
+};
+const setArg = process.argv.find((a) => a.startsWith("--set="))?.slice(6) ?? "tuning";
+if (!(setArg in SETS)) throw new Error(`unknown --set=${setArg}`);
+const set = SETS[setArg as keyof typeof SETS];
+const dir = path.resolve(import.meta.dirname, set.dir);
+const prefix = set.prefix;
+const rows = readAudit(readFileSync(path.join(dir, set.audit), "utf8"));
 const ids = Object.values(AUDIT_COLUMNS) as DecisionId[];
 const short: Record<string, string> = {
   pages: "Pg", features: "Ft", content_owner: "Co", deadline: "Dl",
@@ -106,7 +114,7 @@ Summary over ${N} requests
   Gap recall (audit gaps flagged)    ${pct(summary.gapRecall)}
   Gap precision (flags that are gaps)${pct(summary.gapPrecision).padStart(4)}
   Avg gaps per request: audit ${summary.avgGapsAudit.toFixed(1)} / 8, rules flag ${summary.avgGapsRules.toFixed(1)}, of which correct ${summary.avgGapsCaught.toFixed(1)}
-  Vague-term recall vs audit         ${pct(summary.vagueRecall)}
+  Vague-term recall vs audit         ${results.some((r) => r.vagueTotal) ? pct(summary.vagueRecall) : "n/a (no vague terms labelled)"}
 `);
 const missedAll = results.flatMap((r) => r.missed.map((m) => `#${r.n} ${m}`));
 if (missedAll.length) console.log(`  Vague terms missed: ${missedAll.join(", ")}\n`);

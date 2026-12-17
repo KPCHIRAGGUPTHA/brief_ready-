@@ -1,0 +1,900 @@
+{
+  "summary": {
+    "requests": 20,
+    "agreement": 0.7375,
+    "gapRecall": 0.9375,
+    "gapPrecision": 0.6696428571428571,
+    "avgGapsAudit": 4,
+    "avgGapsRules": 5.6,
+    "avgGapsCaught": 3.75,
+    "vagueRecall": 0
+  },
+  "perDecision": [
+    {
+      "id": "pages",
+      "agree": 8,
+      "auditGaps": 4,
+      "caughtGaps": 3,
+      "rulesGaps": 14,
+      "correctGaps": 3
+    },
+    {
+      "id": "features",
+      "agree": 17,
+      "auditGaps": 0,
+      "caughtGaps": 0,
+      "rulesGaps": 3,
+      "correctGaps": 0
+    },
+    {
+      "id": "content_owner",
+      "agree": 17,
+      "auditGaps": 16,
+      "caughtGaps": 16,
+      "rulesGaps": 19,
+      "correctGaps": 16
+    },
+    {
+      "id": "deadline",
+      "agree": 13,
+      "auditGaps": 16,
+      "caughtGaps": 13,
+      "rulesGaps": 17,
+      "correctGaps": 13
+    },
+    {
+      "id": "platform",
+      "agree": 13,
+      "auditGaps": 10,
+      "caughtGaps": 9,
+      "rulesGaps": 15,
+      "correctGaps": 9
+    },
+    {
+      "id": "hosting_domain",
+      "agree": 19,
+      "auditGaps": 14,
+      "caughtGaps": 14,
+      "rulesGaps": 15,
+      "correctGaps": 14
+    },
+    {
+      "id": "definition_of_done",
+      "agree": 11,
+      "auditGaps": 0,
+      "caughtGaps": 0,
+      "rulesGaps": 9,
+      "correctGaps": 0
+    },
+    {
+      "id": "revisions",
+      "agree": 20,
+      "auditGaps": 20,
+      "caughtGaps": 20,
+      "rulesGaps": 20,
+      "correctGaps": 20
+    }
+  ],
+  "results": [
+    {
+      "n": 1,
+      "title": "\"Build Secure Peptide Distribution Platform\"",
+      "cells": {
+        "pages": {
+          "audit": true,
+          "rules": false
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": false,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": false
+        },
+        "platform": {
+          "audit": false,
+          "rules": false
+        },
+        "hosting_domain": {
+          "audit": true,
+          "rules": true
+        },
+        "definition_of_done": {
+          "audit": true,
+          "rules": true
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 0,
+      "vagueTotal": 0,
+      "missed": []
+    },
+    {
+      "n": 2,
+      "title": "\"Premium Aviator Crash Game Platform\"",
+      "cells": {
+        "pages": {
+          "audit": true,
+          "rules": false
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": false,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": true
+        },
+        "platform": {
+          "audit": true,
+          "rules": false
+        },
+        "hosting_domain": {
+          "audit": true,
+          "rules": true
+        },
+        "definition_of_done": {
+          "audit": true,
+          "rules": true
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 0,
+      "vagueTotal": 0,
+      "missed": []
+    },
+    {
+      "n": 3,
+      "title": "\"Jamaica Mountain Reception Website\"",
+      "cells": {
+        "pages": {
+          "audit": true,
+          "rules": false
+        },
+        "features": {
+          "audit": true,
+          "rules": false
+        },
+        "content_owner": {
+          "audit": false,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": false
+        },
+        "platform": {
+          "audit": false,
+          "rules": false
+        },
+        "hosting_domain": {
+          "audit": false,
+          "rules": false
+        },
+        "definition_of_done": {
+          "audit": true,
+          "rules": false
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 0,
+      "vagueTotal": 0,
+      "missed": []
+    },
+    {
+      "n": 4,
+      "title": "\"Dockerize Full Medusa Store Locally\"",
+      "cells": {
+        "pages": {
+          "audit": true,
+          "rules": false
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": false,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": false
+        },
+        "platform": {
+          "audit": true,
+          "rules": false
+        },
+        "hosting_domain": {
+          "audit": true,
+          "rules": false
+        },
+        "definition_of_done": {
+          "audit": true,
+          "rules": true
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 0,
+      "vagueTotal": 0,
+      "missed": []
+    },
+    {
+      "n": 5,
+      "title": "\"Deploy Loveable Landing Page to Shopify\"",
+      "cells": {
+        "pages": {
+          "audit": true,
+          "rules": true
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": true,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": false
+        },
+        "platform": {
+          "audit": true,
+          "rules": true
+        },
+        "hosting_domain": {
+          "audit": true,
+          "rules": true
+        },
+        "definition_of_done": {
+          "audit": true,
+          "rules": false
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 0,
+      "vagueTotal": 0,
+      "missed": []
+    },
+    {
+      "n": 6,
+      "title": "\"Close Home Service Website Sales\"",
+      "cells": {
+        "pages": {
+          "audit": true,
+          "rules": false
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": false,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": false
+        },
+        "platform": {
+          "audit": false,
+          "rules": false
+        },
+        "hosting_domain": {
+          "audit": false,
+          "rules": false
+        },
+        "definition_of_done": {
+          "audit": true,
+          "rules": false
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 0,
+      "vagueTotal": 0,
+      "missed": []
+    },
+    {
+      "n": 7,
+      "title": "\"Build Creator Subscription Platform\"",
+      "cells": {
+        "pages": {
+          "audit": true,
+          "rules": false
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": false,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": false
+        },
+        "platform": {
+          "audit": false,
+          "rules": false
+        },
+        "hosting_domain": {
+          "audit": false,
+          "rules": false
+        },
+        "definition_of_done": {
+          "audit": true,
+          "rules": true
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 0,
+      "vagueTotal": 0,
+      "missed": []
+    },
+    {
+      "n": 8,
+      "title": "\"Website Setup and Usage Guidance -- 2\"",
+      "cells": {
+        "pages": {
+          "audit": false,
+          "rules": false
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": false,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": false
+        },
+        "platform": {
+          "audit": false,
+          "rules": false
+        },
+        "hosting_domain": {
+          "audit": false,
+          "rules": false
+        },
+        "definition_of_done": {
+          "audit": true,
+          "rules": true
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 0,
+      "vagueTotal": 0,
+      "missed": []
+    },
+    {
+      "n": 9,
+      "title": "\"Website Sales Specialist Needed\"",
+      "cells": {
+        "pages": {
+          "audit": false,
+          "rules": false
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": false,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": false
+        },
+        "platform": {
+          "audit": false,
+          "rules": false
+        },
+        "hosting_domain": {
+          "audit": false,
+          "rules": false
+        },
+        "definition_of_done": {
+          "audit": true,
+          "rules": false
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 0,
+      "vagueTotal": 0,
+      "missed": []
+    },
+    {
+      "n": 10,
+      "title": "\"Deploy ASP.NET Core Website Online\"",
+      "cells": {
+        "pages": {
+          "audit": true,
+          "rules": false
+        },
+        "features": {
+          "audit": true,
+          "rules": false
+        },
+        "content_owner": {
+          "audit": false,
+          "rules": false
+        },
+        "deadline": {
+          "audit": true,
+          "rules": false
+        },
+        "platform": {
+          "audit": true,
+          "rules": true
+        },
+        "hosting_domain": {
+          "audit": true,
+          "rules": true
+        },
+        "definition_of_done": {
+          "audit": true,
+          "rules": true
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 0,
+      "vagueTotal": 0,
+      "missed": []
+    },
+    {
+      "n": 11,
+      "title": "\"Unique Handcrafted Bag Shop\"",
+      "cells": {
+        "pages": {
+          "audit": true,
+          "rules": false
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": true,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": true
+        },
+        "platform": {
+          "audit": true,
+          "rules": false
+        },
+        "hosting_domain": {
+          "audit": false,
+          "rules": false
+        },
+        "definition_of_done": {
+          "audit": true,
+          "rules": true
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 0,
+      "vagueTotal": 0,
+      "missed": []
+    },
+    {
+      "n": 12,
+      "title": "\"Complete Website Code Replication\"",
+      "cells": {
+        "pages": {
+          "audit": true,
+          "rules": false
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": false,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": false
+        },
+        "platform": {
+          "audit": true,
+          "rules": false
+        },
+        "hosting_domain": {
+          "audit": false,
+          "rules": false
+        },
+        "definition_of_done": {
+          "audit": true,
+          "rules": false
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 0,
+      "vagueTotal": 0,
+      "missed": []
+    },
+    {
+      "n": 13,
+      "title": "\"Grow Our Indian Astrology Platform\"",
+      "cells": {
+        "pages": {
+          "audit": false,
+          "rules": true
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": false,
+          "rules": false
+        },
+        "deadline": {
+          "audit": true,
+          "rules": false
+        },
+        "platform": {
+          "audit": false,
+          "rules": true
+        },
+        "hosting_domain": {
+          "audit": false,
+          "rules": false
+        },
+        "definition_of_done": {
+          "audit": true,
+          "rules": false
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 0,
+      "vagueTotal": 0,
+      "missed": []
+    },
+    {
+      "n": 14,
+      "title": "\"Modern Business Showcase Website Design\"",
+      "cells": {
+        "pages": {
+          "audit": true,
+          "rules": true
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": false,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": true
+        },
+        "platform": {
+          "audit": false,
+          "rules": false
+        },
+        "hosting_domain": {
+          "audit": false,
+          "rules": false
+        },
+        "definition_of_done": {
+          "audit": true,
+          "rules": false
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 0,
+      "vagueTotal": 0,
+      "missed": []
+    },
+    {
+      "n": 15,
+      "title": "\"Retail website with secure payments and fast checkout\"",
+      "cells": {
+        "pages": {
+          "audit": true,
+          "rules": false
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": false,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": false
+        },
+        "platform": {
+          "audit": true,
+          "rules": false
+        },
+        "hosting_domain": {
+          "audit": false,
+          "rules": false
+        },
+        "definition_of_done": {
+          "audit": true,
+          "rules": false
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 0,
+      "vagueTotal": 0,
+      "missed": []
+    },
+    {
+      "n": 16,
+      "title": "\"Wix Business Website Development\"",
+      "cells": {
+        "pages": {
+          "audit": true,
+          "rules": true
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": false,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": false
+        },
+        "platform": {
+          "audit": true,
+          "rules": true
+        },
+        "hosting_domain": {
+          "audit": false,
+          "rules": false
+        },
+        "definition_of_done": {
+          "audit": true,
+          "rules": true
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 0,
+      "vagueTotal": 0,
+      "missed": []
+    },
+    {
+      "n": 17,
+      "title": "\"Scale Website to 10 Million Users\"",
+      "cells": {
+        "pages": {
+          "audit": false,
+          "rules": false
+        },
+        "features": {
+          "audit": true,
+          "rules": false
+        },
+        "content_owner": {
+          "audit": false,
+          "rules": false
+        },
+        "deadline": {
+          "audit": true,
+          "rules": false
+        },
+        "platform": {
+          "audit": false,
+          "rules": false
+        },
+        "hosting_domain": {
+          "audit": false,
+          "rules": false
+        },
+        "definition_of_done": {
+          "audit": true,
+          "rules": true
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 0,
+      "vagueTotal": 0,
+      "missed": []
+    },
+    {
+      "n": 18,
+      "title": "\"Hostinger Website Content Upload Setup\"",
+      "cells": {
+        "pages": {
+          "audit": true,
+          "rules": true
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": true,
+          "rules": false
+        },
+        "deadline": {
+          "audit": true,
+          "rules": false
+        },
+        "platform": {
+          "audit": true,
+          "rules": false
+        },
+        "hosting_domain": {
+          "audit": true,
+          "rules": true
+        },
+        "definition_of_done": {
+          "audit": true,
+          "rules": false
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 0,
+      "vagueTotal": 0,
+      "missed": []
+    },
+    {
+      "n": 19,
+      "title": "\"Insurance Website With Online Purchases\"",
+      "cells": {
+        "pages": {
+          "audit": true,
+          "rules": false
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": false,
+          "rules": false
+        },
+        "deadline": {
+          "audit": false,
+          "rules": false
+        },
+        "platform": {
+          "audit": false,
+          "rules": false
+        },
+        "hosting_domain": {
+          "audit": false,
+          "rules": false
+        },
+        "definition_of_done": {
+          "audit": true,
+          "rules": true
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 0,
+      "vagueTotal": 0,
+      "missed": []
+    },
+    {
+      "n": 20,
+      "title": "\"High-Converting Website Development -- 2\"",
+      "cells": {
+        "pages": {
+          "audit": true,
+          "rules": true
+        },
+        "features": {
+          "audit": true,
+          "rules": true
+        },
+        "content_owner": {
+          "audit": true,
+          "rules": true
+        },
+        "deadline": {
+          "audit": false,
+          "rules": false
+        },
+        "platform": {
+          "audit": true,
+          "rules": true
+        },
+        "hosting_domain": {
+          "audit": false,
+          "rules": false
+        },
+        "definition_of_done": {
+          "audit": true,
+          "rules": true
+        },
+        "revisions": {
+          "audit": false,
+          "rules": false
+        }
+      },
+      "vagueFound": 0,
+      "vagueTotal": 0,
+      "missed": []
+    }
+  ]
+}
