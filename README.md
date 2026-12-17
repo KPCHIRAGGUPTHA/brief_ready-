@@ -33,18 +33,29 @@ Language models fill gaps with plausible guesses. A freelancer who quotes from a
 3. Change any label, edit the brief, tick the checklist, edit the questions. Your edits survive a refresh.
 4. Copy any tab, or **Download .md** for the whole thing.
 
-**The client answers (reply loop).** Pick the **Bakery** sample and analyse it. Then click **Paste client reply**, enter `The launch date is 15 January. Please build it on WordPress. Two rounds of revisions is fine.` and click **Update the brief**.
+**The client answers (reply loop).** Pick the **Bakery** sample and analyse it. Then click **Paste client reply**, click **Use the sample client reply** (or type your own: `The launch date is 15 January. Please build it on WordPress. Two rounds of revisions is fine.`) and click **Update the brief**.
 - You get **v2**. "What changed" lists *Deadline → Confirmed "The launch date is 15 January"*, and *Platform* and *Revisions*, each quoted from the reply.
 - The rows that changed carry a "Changed in v2" badge, and the client questions they answered are dropped.
 - The **v1 / v2** buttons switch between versions.
 
-**Later, the client asks for more (scope-creep guard).** Click **Lock as agreed**. In the **Scope check** tab, paste `Can you also add a blog? We now need the site by 5 January instead. The contact page should show Google Maps directions.` and click **Check against the brief**.
+**Later, the client asks for more (scope-creep guard).** Click **Lock as agreed**. In the **Scope check** tab, click **Use a sample client message** (or paste your own) and click **Check against the brief**.
 - The blog comes out as **New scope**.
 - The new date comes out as **Conflicts with the brief**, next to the agreed "15 January".
 - The Google Maps request comes out as **In scope**, next to the agreed contact page.
+- "Hosting: please set it up on Hostinger" comes out as **Clarifies an open point**.
 - Below them is a polite change-request message, ready to edit and copy.
 
+**A PDF for the client.** On the **Brief** tab, **Print / Save as PDF** prints the brief as plain text, with the checklist and the client questions.
+
 **No AI, nothing sent.** Tick **Offline** next to Analyse. Every step then runs in your browser with the keyword rules only, and nothing is marked Confirmed or In scope.
+
+### Screenshots
+
+| Review | Client reply → v2 | Scope check | Phone |
+|---|---|---|---|
+| [![Review](docs/screenshots/2-review.png)](docs/screenshots/2-review.png) | [![What changed in v2](docs/screenshots/3-reply-diff.png)](docs/screenshots/3-reply-diff.png) | [![Scope check](docs/screenshots/4-scope-check.png)](docs/screenshots/4-scope-check.png) | [![Phone](docs/screenshots/5-phone-review.png)](docs/screenshots/5-phone-review.png) |
+
+Taken with the live AI by `npx tsx scripts/screenshots.ts <url>` (Bakery sample, its sample reply and its sample later message).
 
 ## Features
 
@@ -57,10 +68,12 @@ Language models fill gaps with plausible guesses. A freelancer who quotes from a
 | 5 | The nine key decisions: pages, features, content owner, deadline, budget, platform, hosting and domain, definition of done, revisions | `lib/rules.ts`, `lib/llm.ts`, `lib/verify.ts` |
 | 6 | Editable brief and checklist built only from Confirmed items, everything else "To be confirmed", saved in the browser | `lib/brief.ts`, `components/OutputTabs.tsx`, `lib/storage.ts` |
 | 7 | 5–8 client questions ordered by delivery risk, quoting the client's own wording, editable | `lib/questions.ts` |
-| 8 | Copy per tab and full Markdown download | `lib/markdown.ts`, `components/CopyButton.tsx` |
+| 8 | Copy per tab and full Markdown download; **Print / Save as PDF** of the brief (Round 3) | `lib/markdown.ts`, `components/CopyButton.tsx`, `components/OutputTabs.tsx` |
 | + | Relabel any item or decision; the brief, checklist and questions recompute | `lib/state.ts` |
 | + | Rules-only fallback when the AI fails or takes over 15 s, with a banner and "Try the AI step again" | `lib/pipeline.ts` |
 | + | "Draft: review before sending" banner, privacy note, "Clear saved edits" | `components/BriefReadyApp.tsx` |
+| + | Round 3: one-click **sample client reply** and **sample later message** for each sample, so both new features can be tried without inventing text | `lib/samples.ts` |
+| + | Round 3: security headers (Content-Security-Policy with everything from the app's own origin, nosniff, no framing, referrer and permissions policies, HSTS), app icon and link preview | `next.config.ts`, `app/icon.svg`, `app/opengraph-image.tsx` |
 | **R3-1** | **Client reply loop:** paste up to 4 replies. The request and replies are analysed together, and each quote is verified inside the one message it came from (newest first). You get versions v1…v5 with a switcher, a "What changed" list, "Changed in vN" badges and the source of each quote. Your edits carry over unless the reply changed that point. The brief, the questions and the .md export show the version number and a change log | `lib/sources.ts`, `lib/reply.ts`, `lib/verify.ts`, `components/BriefReadyApp.tsx` |
 | **R3-2** | **Scope-creep guard:** "Lock as agreed" saves the Confirmed points with the client's exact words. The Scope check tab sorts each request in a later message into New scope, Conflicts with the brief, Clarifies an open point or In scope, with both quotes side by side, and writes an editable change-request message. Unproven claims fall to "Not in the agreed brief — confirm before doing it" | `lib/scope.ts`, `lib/changeRequest.ts`, `app/api/scope/route.ts`, `components/ScopeTab.tsx` |
 | **R3-3** | **Offline mode:** a checkbox next to Analyse. The review, reply loop and scope check all run in the browser with the rules only, with no network call (a unit test and an e2e test check this) | `lib/offline.ts` |
@@ -318,7 +331,7 @@ Production build: `npm run build && npm start`.
 | Command | What it does | Needs a key? |
 |---|---|---|
 | `npm test` | 145 Vitest tests: rules, verifier, questions, brief, model fallback, pipeline fallback, API route, highlights, state, offline mode, the lying-AI test on 39 requests, reply loop, versions and diff, scope verifier, label agreement (kappa) | no |
-| `npm run build && npm run test:e2e` | 26 Playwright tests (13 journeys and checks × desktop and phone) on the production build: core flow, reply → v2 → lock → scope check offline, refresh, bad input, double click, server error and dropped connection, corrupted storage, emoji and very long lines, axe WCAG 2.2 AA on every screen, keyboard only, visible focus. First run: `npx playwright install chromium` (or set `PW_CHANNEL=chrome` to use your installed Chrome) | no |
+| `npm run build && npm run test:e2e` | 32 Playwright tests (16 journeys and checks × desktop and phone) on the production build: core flow, reply → v2 → lock → scope check offline, the sample reply and message buttons, print / Save as PDF, refresh, bad input, double click, server error and dropped connection, corrupted storage, emoji and very long lines, axe WCAG 2.2 AA on every screen, keyboard only, visible focus. First run: `npx playwright install chromium` (or set `PW_CHANNEL=chrome` to use your installed Chrome) | no |
 | `npm run eval` | Rules engine vs `tests/fixtures/audit.csv` (`-- --set=heldout`, `-- --json`) | no |
 | `npm run check:results` | Fails if any published result in `eval-results/` has a Confirmed point without a verified quote | no |
 | `npm run eval:llm` | Full pipeline on a labelled set. Options: `-- --set=heldout` or `-- --set=heldout2`, `-- --runs=3` for mean and range, `-- --model=gemini-2.5-flash` to pin one model, `-- --delay=13` to pace calls for the free tier | yes |
