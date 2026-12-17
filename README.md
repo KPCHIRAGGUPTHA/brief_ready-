@@ -286,7 +286,7 @@ Production build: `npm run build && npm start`.
 
 | Command | What it does | Needs a key? |
 |---|---|---|
-| `npm test` | 142 Vitest tests: rules, verifier, questions, brief, model fallback, pipeline fallback, API route, highlights, state, offline mode, the lying-AI test on 39 requests, reply loop, versions and diff, scope verifier | no |
+| `npm test` | 145 Vitest tests: rules, verifier, questions, brief, model fallback, pipeline fallback, API route, highlights, state, offline mode, the lying-AI test on 39 requests, reply loop, versions and diff, scope verifier, label agreement (kappa) | no |
 | `npm run build && npm run test:e2e` | 26 Playwright tests (13 journeys and checks × desktop and phone) on the production build: core flow, reply → v2 → lock → scope check offline, refresh, bad input, double click, server error and dropped connection, corrupted storage, emoji and very long lines, axe WCAG 2.2 AA on every screen, keyboard only, visible focus. First run: `npx playwright install chromium` (or set `PW_CHANNEL=chrome` to use your installed Chrome) | no |
 | `npm run eval` | Rules engine vs `tests/fixtures/audit.csv` (`-- --set=heldout`, `-- --json`) | no |
 | `npm run check:results` | Fails if any published result in `eval-results/` has a Confirmed point without a verified quote | no |
