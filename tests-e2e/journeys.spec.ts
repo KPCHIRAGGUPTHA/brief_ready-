@@ -68,6 +68,22 @@ test("no sample buttons for a request the user typed", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Use the sample client reply" })).toHaveCount(0);
 });
 
+test("Print / Save as PDF prints only the plain-text brief", async ({ page }) => {
+  await start(page);
+  await analyseSample(page);
+  await page.getByRole("tab", { name: "Brief" }).click();
+  const printed = page.getByTestId("print-brief");
+  await expect(printed).toBeHidden(); // never shown on screen
+  await page.emulateMedia({ media: "print" });
+  await expect(printed).toBeVisible();
+  await expect(page.locator("main")).toBeHidden();
+  await expect(printed).toContainText("Project brief");
+  await expect(printed).toContainText("To be confirmed"); // offline review: nothing confirmed
+  await expect(printed).toContainText("Questions for the client");
+  await page.emulateMedia({ media: "screen" });
+  await expect(printed).toBeHidden();
+});
+
 test("refresh restores the review, the version and the scope check", async ({ page }) => {
   await start(page);
   await analyseSample(page);

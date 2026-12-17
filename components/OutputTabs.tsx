@@ -1,6 +1,7 @@
 "use client";
 
 import type { Dispatch } from "react";
+import { createPortal } from "react-dom";
 import { BRIEF_FIELDS, TBC } from "@/lib/brief";
 import type { Action, Derived } from "@/lib/state";
 
@@ -32,10 +33,61 @@ export function BriefTab({ view, dispatch, version = 1 }: { view: Derived; dispa
           );
         })}
       </div>
-      {edited && (
-        <button type="button" className="btn-link" onClick={() => dispatch({ type: "resetBrief" })}>
-          Reset brief to the generated version
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" className="btn-secondary" onClick={() => window.print()}>
+          Print / Save as PDF
         </button>
+        {edited && (
+          <button type="button" className="btn-link" onClick={() => dispatch({ type: "resetBrief" })}>
+            Reset brief to the generated version
+          </button>
+        )}
+      </div>
+      {typeof document !== "undefined" && createPortal(<PrintBrief view={view} version={version} />, document.body)}
+    </div>
+  );
+}
+
+/**
+ * What "Print / Save as PDF" prints: the brief as plain text (textareas get
+ * cut off on paper), then the checklist and the client questions. Hidden on
+ * screen; in print, everything else on the page is hidden (globals.css).
+ */
+export function PrintBrief({ view, version }: { view: Derived; version: number }) {
+  return (
+    <div className="print-only" data-testid="print-brief">
+      <h1>Project brief{version > 1 ? ` v${version}` : ""}</h1>
+      <p className="print-meta">
+        Prepared with BriefReady on {new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.
+        Filled only from points the client confirmed in their own words; everything else reads &ldquo;{TBC}&rdquo;.
+      </p>
+      <dl>
+        {BRIEF_FIELDS.map(({ key, label }) => (
+          <div key={key} className="print-row">
+            <dt>{label}</dt>
+            <dd className={view.brief[key].trim() === TBC ? "print-tbc" : undefined}>{view.brief[key]}</dd>
+          </div>
+        ))}
+      </dl>
+      {view.checklist.length > 0 && (
+        <>
+          <h2>Checklist</h2>
+          <ul>
+            {view.checklist.map((c) => (
+              <li key={c.id}>☐ {c.text}</li>
+            ))}
+          </ul>
+        </>
+      )}
+      {view.questions.length > 0 && (
+        <>
+          <h2>Questions for the client</h2>
+          <ol>
+            {view.questions.map((q, i) => (
+              <li key={i}>{q}</li>
+            ))}
+          </ol>
+        </>
       )}
     </div>
   );

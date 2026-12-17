@@ -248,3 +248,69 @@ html:not([data-intro="skip"]):not([data-intro="done"]) [data-intro-target] {
     animation: none;
   }
 }
+
+/* Print / Save as PDF (Brief tab): only the plain-text brief is printed. */
+.print-only {
+  display: none;
+}
+@media print {
+  @page {
+    margin: 18mm;
+  }
+  body {
+    background: #fff !important;
+    color: #000;
+  }
+  body > :not(.print-only) {
+    display: none !important;
+  }
+  .print-only {
+    display: block;
+    font-size: 11pt;
+    line-height: 1.45;
+  }
+  .print-only h1 {
+    font-size: 20pt;
+    font-weight: 700;
+  }
+  .print-only h2 {
+    margin-top: 14pt;
+    font-size: 13pt;
+    font-weight: 700;
+  }
+  .print-only .print-meta {
+    margin: 4pt 0 12pt;
+    color: #444;
+    font-size: 9.5pt;
+  }
+  .print-only .print-row {
+    display: grid;
+    grid-template-columns: 38mm 1fr;
+    gap: 6mm;
+    padding: 5pt 0;
+    border-top: 0.5pt solid #ccc;
+    break-inside: avoid;
+  }
+  .print-only dt {
+    font-weight: 600;
+  }
+  .print-only dd {
+    white-space: pre-wrap;
+  }
+  .print-only .print-tbc {
+    font-style: italic;
+    color: #555;
+  }
+  .print-only ul,
+  .print-only ol {
+    margin-top: 4pt;
+    padding-left: 16pt;
+  }
+  .print-only ol {
+    list-style: decimal;
+  }
+  .print-only li {
+    margin: 2pt 0;
+    break-inside: avoid;
+  }
+}
