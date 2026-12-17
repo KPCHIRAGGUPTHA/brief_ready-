@@ -4,6 +4,7 @@
  * Every access is wrapped: private mode, quota errors or disabled storage
  * must never break the core flow.
  */
+import type { Change } from "./reply";
 import type { Review } from "./schema";
 import type { Overrides } from "./state";
 
@@ -24,11 +25,39 @@ export function hashText(str: string, seed = 0): string {
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
 }
 
+/** One version in the reply loop: v1 = the request alone, v2 = + reply 1, … */
+export interface Version {
+  replies: string[];
+  review: Review;
+  overrides: Overrides;
+  /** What changed against the previous version (empty for v1). */
+  changes: Change[];
+  /** Brief fields whose user edit was replaced by the client's answer. */
+  replaced: string[];
+  savedAt: number;
+}
+
 export interface Saved {
   text: string;
+  /** The version on screen (kept at the top level so older saves still load). */
   review: Review;
   overrides: Overrides;
   savedAt: number;
+  /** All versions, oldest first; absent in saves from before the reply loop. */
+  versions?: Version[];
+  cur?: number;
+}
+
+/** Versions of a save, migrating saves from before the reply loop to a single v1. */
+export function versionsOf(saved: Saved): { versions: Version[]; cur: number } {
+  if (saved.versions?.length) {
+    const cur = Math.min(Math.max(saved.cur ?? saved.versions.length - 1, 0), saved.versions.length - 1);
+    return { versions: saved.versions, cur };
+  }
+  return {
+    versions: [{ replies: [], review: saved.review, overrides: saved.overrides, changes: [], replaced: [], savedAt: saved.savedAt }],
+    cur: 0,
+  };
 }
 
 export function save(entry: Saved): void {

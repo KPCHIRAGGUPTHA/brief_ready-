@@ -2,6 +2,7 @@
 
 import type { Dispatch, ReactNode } from "react";
 import { DECISION_IDS, DECISION_LABELS, type DecisionId, type Status, type VagueTerm } from "@/lib/schema";
+import { sourceLabel } from "@/lib/reply";
 import { groupVague, vagueKey, type Action, type Derived } from "@/lib/state";
 import { X } from "./Icons";
 import type { Span } from "./OriginalPanel";
@@ -21,6 +22,9 @@ interface Props {
   setActive: (s: Span | null) => void;
   summary: string;
   dismissedCount: number;
+  /** Keys ("decision:<id>", "item:<id>") changed by the client's latest reply. */
+  changed?: Set<string>;
+  version?: number;
 }
 
 function RelabelSelect({ value, onChange, label }: { value: Status; onChange: (s: Status) => void; label: string }) {
@@ -78,6 +82,8 @@ function Row({
   control,
   children,
   className = "border-slate-200 bg-white hover:border-slate-300",
+  source,
+  changedIn,
 }: {
   status: Status;
   title: ReactNode;
@@ -89,6 +95,10 @@ function Row({
   control: ReactNode;
   children?: ReactNode;
   className?: string;
+  /** Which message the quote is from (only shown for client replies). */
+  source?: string;
+  /** Version number in which the client's reply changed this row. */
+  changedIn?: number;
 }) {
   const hasSpan = span && span.start < span.end;
   return (
@@ -108,10 +118,16 @@ function Row({
           <p className="text-sm font-medium break-words text-slate-900">
             {title}
             {userSet && <span className="ml-2 text-xs font-normal text-indigo-700">(label set by you)</span>}
+            {changedIn && (
+              <span className="ml-2 inline-block rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-800 ring-1 ring-indigo-600/30 ring-inset">
+                Changed in v{changedIn}
+              </span>
+            )}
           </p>
           {quote && (
             <p className="mt-1 text-sm text-slate-700">
               <span className="quote-chip">“{quote}”</span>
+              {source && source !== "request" && <span className="ml-1 text-xs text-slate-600">from {sourceLabel(source)}</span>}
             </p>
           )}
           {reason && <p className="mt-1 text-xs text-slate-600">{reason}</p>}
@@ -122,7 +138,8 @@ function Row({
   );
 }
 
-export function ReviewTab({ view, dispatch, setActive, summary, dismissedCount }: Props) {
+export function ReviewTab({ view, dispatch, setActive, summary, dismissedCount, changed, version }: Props) {
+  const changedIn = (key: string) => (changed?.has(key) ? version : undefined);
   const groups: Status[] = ["confirmed", "unclear", "missing"];
   const { byRow, standalone } = groupVague(view);
   const flags = (key: string) => byRow[key]?.map((v) => <VagueFlag key={vagueKey(v)} v={v} dispatch={dispatch} />);
@@ -166,6 +183,8 @@ export function ReviewTab({ view, dispatch, setActive, summary, dismissedCount }
                     quote={i.quote}
                     reason={i.status === "confirmed" ? undefined : i.reason}
                     userSet={i.userSet}
+                    source={i.source}
+                    changedIn={changedIn(`item:${i.id}`)}
                     span={i.start !== undefined && i.end !== undefined ? { start: i.start, end: i.end } : undefined}
                     setActive={setActive}
                     control={
@@ -190,6 +209,8 @@ export function ReviewTab({ view, dispatch, setActive, summary, dismissedCount }
                       quote={d.quote}
                       reason={d.note}
                       userSet={d.userSet}
+                      source={d.source}
+                      changedIn={changedIn(`decision:${id}`)}
                       span={d.start !== undefined && d.end !== undefined ? { start: d.start, end: d.end } : undefined}
                       setActive={setActive}
                       control={

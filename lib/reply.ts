@@ -86,9 +86,12 @@ export function diffReviews(
       });
     }
   }
+  // Items: only what the decisions above don't already say, and only real status changes.
+  const decided = new Set(out.map((c) => c.key.slice("decision:".length)));
   for (const n of next.items.filter(fromReply)) {
+    if (n.decision && decided.has(n.decision)) continue;
     const p = prev.items.find((x) => sameThing(x, n));
-    if (p && p.status === n.status && p.quote === n.quote) continue;
+    if (p && p.status === n.status) continue;
     out.push({
       key: `item:${n.id}`,
       label: n.text,

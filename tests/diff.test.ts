@@ -64,13 +64,17 @@ describe("mergeVersion", () => {
 });
 
 describe("diffReviews", () => {
-  it("R01 shape: lists exactly the 3 decisions the reply moved to Confirmed, plus the new item", () => {
+  it("R01 shape: lists exactly the 3 decisions the reply moved to Confirmed, without repeating them as items", () => {
     const changes = diffReviews(v1, mergeVersion(v1, v2raw));
     const dec = changes.filter((c) => c.key.startsWith("decision:"));
     expect(dec.map((c) => c.key)).toEqual(["decision:deadline", "decision:platform", "decision:revisions"]);
     expect(dec.every((c) => c.to === "confirmed" && c.toSource === "reply-1")).toBe(true);
     expect(dec[0]).toMatchObject({ from: "unclear", fromQuote: "quickly", toQuote: "15 January" });
-    expect(changes.filter((c) => c.key.startsWith("item:"))).toHaveLength(1);
+    expect(changes.filter((c) => c.key.startsWith("item:"))).toHaveLength(0);
+  });
+  it("a new reply item with no decision behind it is listed", () => {
+    const next = mergeVersion(v1, review({ replies: 1, items: [item("item-9", "Gallery page", "confirmed", "reply-1")] }));
+    expect(diffReviews(v1, next).map((c) => c.label)).toEqual(["Gallery page"]);
   });
   it("uses the user's effective labels from v1", () => {
     const eff = { ...v1, decisions: { ...v1.decisions, platform: { status: "confirmed" as const, quote: "WordPress" } } };

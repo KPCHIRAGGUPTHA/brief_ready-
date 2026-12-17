@@ -4,11 +4,12 @@ import type { Dispatch } from "react";
 import { BRIEF_FIELDS, TBC } from "@/lib/brief";
 import type { Action, Derived } from "@/lib/state";
 
-export function BriefTab({ view, dispatch }: { view: Derived; dispatch: Dispatch<Action> }) {
+export function BriefTab({ view, dispatch, version = 1 }: { view: Derived; dispatch: Dispatch<Action>; version?: number }) {
   const edited = BRIEF_FIELDS.some(({ key }) => view.brief[key] !== view.generatedBrief[key]);
   return (
     <div className="space-y-4">
       <p className="text-sm text-slate-600">
+        {version > 1 && <strong className="mr-1 text-slate-900">Brief v{version}.</strong>}
         Filled only from Confirmed points. Everything else reads <em>{TBC}</em> until the client answers. All
         fields are editable.
       </p>

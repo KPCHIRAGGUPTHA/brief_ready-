@@ -4,6 +4,8 @@ import { useEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent } 
 import type { Mark } from "@/lib/highlight";
 import {
   briefMarkdown,
+  changeLine,
+  changesMarkdown,
   checklistMarkdown,
   fullMarkdown,
   questionsMarkdown,
@@ -13,6 +15,8 @@ import { SAMPLES } from "@/lib/samples";
 import { DECISION_IDS, ReviewSchema, type Review } from "@/lib/schema";
 import { derive, emptyOverrides, groupVague, reducer, type Action, type Overrides } from "@/lib/state";
 import { offlineReview } from "@/lib/offline";
+import { carryOverrides, diffReviews, mergeVersion } from "@/lib/reply";
+import { combine, MAX_REPLIES, MAX_SOURCE_CHARS, MAX_TOTAL_CHARS } from "@/lib/sources";
 import * as storage from "@/lib/storage";
 import { CopyButton } from "./CopyButton";
 import { AlertTriangle, Download, Info, Shield, Spinner } from "./Icons";
@@ -53,14 +57,23 @@ export default function BriefReadyApp() {
   const [active, setActive] = useState<Span | null>(null);
   const [tab, setTab] = useState<TabId>("review");
   const [offline, setOffline] = useState(false);
+  // Reply loop: every version (v1 = request alone, v2 = + reply 1 …) and the one on screen.
+  const [versions, setVersions] = useState<storage.Version[]>([]);
+  const [cur, setCur] = useState(0);
+  const [replyOpen, setReplyOpen] = useState(false);
+  const [replyDraft, setReplyDraft] = useState("");
+  const replyRef = useRef<HTMLTextAreaElement | null>(null);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const resultsRef = useRef<HTMLHeadingElement | null>(null);
 
   function openSaved(saved: storage.Saved, message: string) {
+    const { versions: vs, cur: c } = storage.versionsOf(saved);
     setText(saved.text);
     setAnalyzedText(saved.text);
-    setReview(saved.review);
-    dispatch({ type: "load", overrides: { ...emptyOverrides(), ...saved.overrides } });
+    setVersions(vs);
+    setCur(c);
+    setReview(vs[c].review);
+    dispatch({ type: "load", overrides: { ...emptyOverrides(), ...vs[c].overrides } });
     setNotice(message);
     setResumable(null);
   }
@@ -96,10 +109,23 @@ export default function BriefReadyApp() {
     storage.markOpen(!!review);
   }, [review]);
 
+  // The versions list with the on-screen version's live review and edits written in.
+  const liveVersions = useMemo(
+    () => versions.map((v, i) => (i === cur && review ? { ...v, review, overrides } : v)),
+    [versions, cur, review, overrides],
+  );
+
   // Persist edits locally (never on a server).
   useEffect(() => {
-    if (review && analyzedText) storage.save({ text: analyzedText, review, overrides, savedAt: Date.now() });
-  }, [review, overrides, analyzedText]);
+    if (review && analyzedText) {
+      storage.save({ text: analyzedText, review, overrides, savedAt: Date.now(), versions: liveVersions, cur });
+    }
+  }, [review, overrides, analyzedText, liveVersions, cur]);
+
+  const replies = useMemo(() => versions[cur]?.replies ?? [], [versions, cur]);
+  const conversation = useMemo(() => combine(analyzedText, replies), [analyzedText, replies]);
+  const isLatest = cur === versions.length - 1;
+  const changedKeys = useMemo(() => new Set((versions[cur]?.changes ?? []).map((c) => c.key)), [versions, cur]);
 
   const view = useMemo(() => (review ? derive(review, overrides) : null), [review, overrides]);
 
@@ -122,6 +148,10 @@ export default function BriefReadyApp() {
   function showReview(t: string, r: Review) {
     storage.clear(t);
     setAnalyzedText(t);
+    setVersions([{ replies: [], review: r, overrides: emptyOverrides(), changes: [], replaced: [], savedAt: Date.now() }]);
+    setCur(0);
+    setReplyOpen(false);
+    setReplyDraft("");
     setReview(r);
     dispatch({ type: "load", overrides: emptyOverrides() });
     setTab("review");
@@ -138,24 +168,26 @@ export default function BriefReadyApp() {
     setError(null);
     setNotice(null);
     setUndo(null);
-    if (useOffline) {
-      // Rules only, computed here: no fetch, nothing leaves the browser.
-      showReview(t, offlineReview(t));
-      return;
-    }
     if (!force) {
+      // Saved edits for this request live in this browser; reopening them sends nothing anywhere.
       const saved = storage.load(t);
-      // A saved rules-only review is not reused: ask the AI again.
-      if (saved && !saved.review.degraded && ReviewSchema.safeParse(saved.review).success) {
-        setAnalyzedText(t);
-        setReview(saved.review);
-        dispatch({ type: "load", overrides: { ...emptyOverrides(), ...saved.overrides } });
-        setNotice("Restored your saved edits for this request.");
+      // A saved rules-only review is not reused: ask again.
+      const reusable = saved && (!saved.review.degraded || (useOffline && saved.review.degradedReason === "offline"));
+      if (saved && reusable && ReviewSchema.safeParse(saved.review).success) {
+        openSaved(saved, "Restored your saved edits for this request.");
         setTab("review");
         requestAnimationFrame(() => resultsRef.current?.focus());
         return;
       }
     }
+    const r = await requestReview(t, [], useOffline);
+    if (r) showReview(t, r);
+  }
+
+  /** One analysis of the request (+ replies). Shows an error and returns null on failure. */
+  async function requestReview(t: string, withReplies: string[], useOffline: boolean): Promise<Review | null> {
+    // Rules only, computed here: no fetch, nothing leaves the browser.
+    if (useOffline) return offlineReview(t, withReplies);
     setLoading(true);
     setElapsed(0);
     const started = Date.now();
@@ -166,14 +198,14 @@ export default function BriefReadyApp() {
       const res = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: t }),
+        body: JSON.stringify(withReplies.length ? { text: t, replies: withReplies } : { text: t }),
         signal: controller.signal,
       });
       const json = await res.json().catch(() => null);
       if (!res.ok) throw new Error(json?.error ?? `The server returned an error (${res.status}).`);
       const parsed = ReviewSchema.safeParse(json);
       if (!parsed.success) throw new Error("The server sent a review in an unexpected format.");
-      showReview(t, parsed.data);
+      return parsed.data;
     } catch (e) {
       const err = e as Error;
       setError(
@@ -183,6 +215,7 @@ export default function BriefReadyApp() {
             ? "Could not reach the server. Check your connection and try again."
             : err.message,
       );
+      return null;
     } finally {
       clearTimeout(timer);
       clearInterval(tick);
@@ -190,8 +223,81 @@ export default function BriefReadyApp() {
     }
   }
 
+  /**
+   * Build version base+2 from version base+1 plus `withReplies`, dropping any
+   * later versions (used to add a reply on the latest version, or to retry the
+   * AI step for the latest reply).
+   */
+  async function makeVersion(base: number, withReplies: string[], useOffline = offline) {
+    if (loading) return;
+    const prev = liveVersions[base];
+    if (!prev) return;
+    setError(null);
+    setNotice(null);
+    setUndo(null);
+    const next = await requestReview(analyzedText, withReplies, useOffline);
+    if (!next) return;
+    const merged = mergeVersion(prev.review, next);
+    const changes = diffReviews(derive(prev.review, prev.overrides), merged);
+    const { overrides: carried, replaced } = carryOverrides(prev.overrides, merged, changes);
+    const v = { replies: withReplies, review: merged, overrides: carried, changes, replaced, savedAt: Date.now() };
+    setVersions([...liveVersions.slice(0, base + 1), v]);
+    setCur(base + 1);
+    setReview(merged);
+    dispatch({ type: "load", overrides: carried });
+    setReplyDraft("");
+    setReplyOpen(false);
+    setTab("review");
+    setNotice(
+      changes.length
+        ? `Brief v${base + 2}: the client's reply changed ${changes.length} point${changes.length > 1 ? "s" : ""}. See "What changed" above.`
+        : `Brief v${base + 2}: the reply didn't settle any open point. A bare "yes" or "ok" confirms nothing; ask the client to state the detail.`,
+    );
+    requestAnimationFrame(() => resultsRef.current?.focus());
+  }
+
+  function addReply() {
+    const draft = replyDraft.trim();
+    if (!draft) {
+      setError("Paste the client's reply first.");
+      return;
+    }
+    if (replies.length >= MAX_REPLIES) {
+      setError(`You can add up to ${MAX_REPLIES} replies to one request. Start a new request for a fresh conversation.`);
+      return;
+    }
+    const total = analyzedText.length + [...replies, draft].reduce((a, r) => a + r.length, 0);
+    if (total > MAX_TOTAL_CHARS) {
+      setError(`The request and replies together are limited to ${MAX_TOTAL_CHARS.toLocaleString()} characters.`);
+      return;
+    }
+    makeVersion(cur, [...replies, draft]);
+  }
+
+  /** Retry the AI step for the version on screen (only offered on the latest version). */
+  function retryAi() {
+    if (offline) toggleOffline(false);
+    if (cur === 0) analyze(true, false);
+    else makeVersion(cur - 1, replies, false);
+  }
+
+  function switchVersion(i: number) {
+    if (i === cur || !liveVersions[i]) return;
+    setVersions(liveVersions);
+    setCur(i);
+    setReview(liveVersions[i].review);
+    dispatch({ type: "load", overrides: { ...emptyOverrides(), ...liveVersions[i].overrides } });
+    setUndo(null);
+    setNotice(null);
+    setActive(null);
+  }
+
   function newRequest() {
     setReview(null);
+    setVersions([]);
+    setCur(0);
+    setReplyOpen(false);
+    setReplyDraft("");
     setNotice(null);
     setError(null);
     setActive(null);
@@ -231,7 +337,7 @@ export default function BriefReadyApp() {
       case "review":
         return reviewMarkdown(view.items, view.decisions, view.vague);
       case "brief":
-        return briefMarkdown(view.brief);
+        return briefMarkdown(view.brief, cur + 1);
       case "checklist":
         return checklistMarkdown(view.checklist, overrides.ticked);
       case "questions":
@@ -243,8 +349,11 @@ export default function BriefReadyApp() {
     if (!view || !review) return;
     const md = fullMarkdown({
       request: analyzedText,
+      replies,
+      version: cur + 1,
+      changes: cur > 0 ? changesMarkdown(liveVersions.slice(0, cur + 1)) : undefined,
       review: reviewMarkdown(view.items, view.decisions, view.vague),
-      brief: briefMarkdown(view.brief),
+      brief: briefMarkdown(view.brief, cur + 1),
       checklist: checklistMarkdown(view.checklist, overrides.ticked),
       questions: questionsMarkdown(view.questions),
       degraded: review.degraded,
@@ -404,6 +513,20 @@ export default function BriefReadyApp() {
               Review: {counts.confirmed} confirmed, {counts.unclear} unclear, {counts.missing} missing
             </h2>
             <div className="flex flex-wrap gap-2">
+              {isLatest && replies.length < MAX_REPLIES && (
+                <button
+                  type="button"
+                  className="btn-primary"
+                  aria-expanded={replyOpen}
+                  aria-controls="reply-box"
+                  onClick={() => {
+                    setReplyOpen((o) => !o);
+                    requestAnimationFrame(() => replyRef.current?.focus());
+                  }}
+                >
+                  Paste client reply
+                </button>
+              )}
               <button type="button" className="btn-secondary" onClick={newRequest}>
                 New request
               </button>
@@ -416,11 +539,121 @@ export default function BriefReadyApp() {
             </div>
           </div>
 
+          {versions.length > 1 && (
+            <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label="Brief versions">
+              <span className="text-sm text-slate-700">Version:</span>
+              {versions.map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  aria-pressed={i === cur}
+                  onClick={() => switchVersion(i)}
+                  className={`rounded-full px-3 py-1 text-sm ring-1 ring-inset ${i === cur ? "bg-indigo-600 font-semibold text-white ring-indigo-600" : "bg-white text-slate-700 ring-slate-300 hover:ring-slate-400"}`}
+                >
+                  v{i + 1}
+                  <span className="sr-only">{i === 0 ? " (the request alone)" : ` (after client reply ${i})`}</span>
+                </button>
+              ))}
+              {!isLatest && (
+                <span className="text-xs text-slate-600">
+                  Viewing an earlier version. Your edits here are kept for v{cur + 1}.{" "}
+                  <button type="button" className="btn-link" onClick={() => switchVersion(versions.length - 1)}>
+                    Go to the latest (v{versions.length})
+                  </button>
+                </span>
+              )}
+            </div>
+          )}
+
+          {replyOpen && isLatest && (
+            <section id="reply-box" aria-labelledby="reply-heading" className="card mb-4 p-4">
+              <h3 id="reply-heading" className="text-sm font-semibold text-slate-900">
+                Paste the client&apos;s reply (makes v{versions.length + 1})
+              </h3>
+              <p className="mt-1 text-xs text-slate-600">
+                BriefReady reads it together with the request. A point becomes Confirmed only if the reply states it, quoted
+                word for word; a bare &ldquo;yes&rdquo; or &ldquo;sounds good&rdquo; confirms nothing. Your edits carry over
+                unless the reply changes that point. Reply {replies.length + 1} of up to {MAX_REPLIES}.
+              </p>
+              <label htmlFor="reply" className="sr-only">Client reply</label>
+              <textarea
+                id="reply"
+                ref={replyRef}
+                value={replyDraft}
+                maxLength={MAX_SOURCE_CHARS}
+                onChange={(e) => setReplyDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) addReply();
+                  if (e.key === "Escape") setReplyOpen(false);
+                }}
+                rows={5}
+                placeholder="e.g. Launch date is 15 January. Please use WordPress. Two rounds of revisions is fine."
+                aria-describedby="reply-count"
+                className="field mt-2 w-full resize-y text-[15px] leading-6 text-slate-900"
+              />
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+                <p id="reply-count" className={`text-xs ${replyDraft.length >= MAX_SOURCE_CHARS ? "text-rose-700" : "text-slate-500"}`}>
+                  {replyDraft.length.toLocaleString()} / {MAX_SOURCE_CHARS.toLocaleString()} characters
+                  {offline && " · Offline: rules only"}
+                </p>
+                <div className="flex gap-2">
+                  <button type="button" className="btn-secondary" onClick={() => setReplyOpen(false)}>
+                    Cancel
+                  </button>
+                  <button type="button" className="btn-primary" onClick={addReply} disabled={loading}>
+                    {loading ? (
+                      <>
+                        <Spinner /> Analysing…
+                      </>
+                    ) : (
+                      "Update the brief"
+                    )}
+                  </button>
+                </div>
+              </div>
+              {loading && (
+                <p className="mt-2 text-sm text-slate-600">
+                  <span role="status">Reading the request and the reply together, then checking every quote.</span>{" "}
+                  <span aria-hidden="true">{elapsed} s</span>
+                </p>
+              )}
+            </section>
+          )}
+
+          {cur > 0 && versions[cur] && (
+            <section aria-labelledby="changes-heading" className="card mb-4 p-4">
+              <h3 id="changes-heading" className="text-sm font-semibold text-slate-900">
+                What changed in v{cur + 1} (client reply {cur})
+              </h3>
+              {versions[cur].changes.length ? (
+                <ul className="mt-2 space-y-1 text-sm text-slate-800">
+                  {versions[cur].changes.map((c) => (
+                    <li key={c.key} className="flex gap-2">
+                      <span aria-hidden="true" className="text-indigo-700">•</span>
+                      <span>{changeLine(c)}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-2 text-sm text-slate-700">
+                  No open point was settled by this reply. A bare &ldquo;yes&rdquo; or &ldquo;ok&rdquo; confirms nothing: ask
+                  the client to state the detail.
+                </p>
+              )}
+              {versions[cur].replaced.length > 0 && (
+                <p className="mt-2 text-xs text-slate-600">
+                  The client&apos;s answer replaced your earlier brief edit for: {versions[cur].replaced.join(", ")}.
+                </p>
+              )}
+            </section>
+          )}
+
           <div className="mb-4 space-y-2">
             <p className="banner border-indigo-300 bg-slate-50 text-slate-800">
               <Info className="mt-0.5 shrink-0" />
               <span>
-                <strong>Draft: review before sending.</strong> Confirmed points carry an exact quote from the request;
+                <strong>Draft: review before sending.</strong> Confirmed points carry an exact quote from the request
+                {replies.length > 0 ? " or a client reply" : ""};
                 every other field stays &ldquo;To be confirmed&rdquo; until the client answers.
               </span>
             </p>
@@ -434,11 +667,8 @@ export default function BriefReadyApp() {
                   <button
                     type="button"
                     className="btn-link"
-                    onClick={() => {
-                      if (review.degradedReason === "offline") toggleOffline(false);
-                      analyze(true, false);
-                    }}
-                    disabled={loading}
+                    onClick={retryAi}
+                    disabled={loading || !isLatest}
                   >
                     {loading ? "Retrying…" : review.degradedReason === "offline" ? "Turn offline off and use the AI" : "Try the AI step again"}
                   </button>
@@ -482,7 +712,7 @@ export default function BriefReadyApp() {
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
             <div className="lg:sticky lg:top-4">
-              <OriginalPanel text={analyzedText} marks={marks} active={active} />
+              <OriginalPanel text={conversation.text} marks={marks} active={active} sections={conversation.segments} />
             </div>
 
             <section className="card beam" aria-label="Editable draft">
@@ -525,9 +755,11 @@ export default function BriefReadyApp() {
                     setActive={setActive}
                     summary={review.summary}
                     dismissedCount={overrides.dismissed.length}
+                    changed={changedKeys}
+                    version={cur + 1}
                   />
                 )}
-                {tab === "brief" && <BriefTab view={view} dispatch={dispatch} />}
+                {tab === "brief" && <BriefTab view={view} dispatch={dispatch} version={cur + 1} />}
                 {tab === "checklist" && <ChecklistTab view={view} dispatch={dispatch} ticked={overrides.ticked} />}
                 {tab === "questions" && <QuestionsTab view={view} dispatch={dispatch} />}
               </div>
