@@ -11,7 +11,8 @@
     "test:watch": "vitest",
     "eval": "tsx scripts/eval.ts",
     "typecheck": "next typegen && tsc --noEmit",
-    "eval:llm": "tsx scripts/eval-llm.ts"
+    "eval:llm": "tsx scripts/eval-llm.ts",
+    "check:results": "tsx scripts/check-results.ts"
   },
   "dependencies": {
     "@google/genai": "^3.9.0",

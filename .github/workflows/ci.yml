@@ -20,5 +20,7 @@ jobs:
       - run: npm test
       # Rules engine vs the hand audit; no API key needed.
       - run: npm run eval
+      # Published live-eval results must never contain a Confirmed point without a verified quote.
+      - run: npm run check:results
       # No GEMINI_API_KEY here: the build and tests never call the model.
       - run: npm run build
