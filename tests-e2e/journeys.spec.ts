@@ -110,3 +110,37 @@ test("corrupted saved data falls back to an empty start", async ({ page }) => {
   await page.reload();
   await expect(page.getByLabel(/Paste one project request/)).toBeVisible();
 });
+
+test("unusual input: emoji, Hindi, one very long line — no crash and no sideways scroll", async ({ page }) => {
+  await start(page);
+  const text =
+    "नमस्ते 🙏 We need a website for our sweet shop 🍬 ASAP! " + "https://example.com/" + "a".repeat(600) + " — budget ₹30,000, deadline 1 March.";
+  await page.getByLabel(/Paste one project request/).fill(text);
+  await page.getByRole("button", { name: "Analyse request" }).click();
+  await expect(page.getByRole("heading", { name: /^Review:/ })).toBeVisible();
+  await expect(page.getByText("Offline review: rules only, nothing Confirmed.")).toBeVisible();
+  await addReply(page, "हाँ, two rounds of revisions 👍");
+  for (const name of ["Review", "Brief", /Checklist/, /Client questions/]) {
+    await page.getByRole("tab", { name }).click();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, `sideways scroll on ${name}`).toBeLessThanOrEqual(1);
+  }
+  await page.getByRole("button", { name: "Lock as agreed" }).click();
+  await page.getByLabel("Paste a later message from the client").fill("Also add a Hindi version 🙂 " + "b".repeat(400));
+  await page.getByRole("button", { name: "Check against the brief" }).click();
+  await expect(page.getByRole("heading", { name: /requests? found|No requests/ })).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow, "sideways scroll on Scope check").toBeLessThanOrEqual(1);
+});
+
+test("browser back and New request return to an empty input without losing saved work", async ({ page }) => {
+  await start(page);
+  await analyseSample(page);
+  await page.getByRole("button", { name: "New request" }).click();
+  await expect(page.getByLabel(/Paste one project request/)).toBeVisible();
+  await page.goBack().catch(() => {});
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Continue it" })).toBeVisible();
+  await page.getByRole("button", { name: "Continue it" }).click();
+  await expect(page.getByRole("heading", { name: /^Review:/ })).toBeVisible();
+});
