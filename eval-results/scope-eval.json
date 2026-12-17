@@ -1,0 +1,126 @@
+{
+  "summary": {
+    "cases": 5,
+    "passed": 5,
+    "unverifiedConfirmed": 0,
+    "inScopeWithoutMatch": 0,
+    "date": "2026-12-17",
+    "history": "First run (same day): 3/5. S04 failed because the conflict check demoted 'drop the screenshots' (only 1 of its 4 content words is in the agreed point); S05 fell back to rules after all three models returned 503/timeout. The conflict rule was then relaxed (a conflict may also name the agreed point in full) and all 5 cases were re-run: 5/5. The S04 fix was made after seeing S04, so these cases are no longer a blind test of that rule."
+  },
+  "rows": [
+    {
+      "case": "S01",
+      "pass": true,
+      "model": "gemini-2.5-flash",
+      "degraded": false,
+      "missedNew": [],
+      "missedConflict": [],
+      "wronglyInScope": [],
+      "unverifiedConfirmed": 0,
+      "inScopeWithoutMatch": 0,
+      "draftMissing": 0,
+      "inScope": "1/1",
+      "clarifies": "0/0",
+      "verifier": {
+        "dropped": 0,
+        "demoted": 0
+      },
+      "asks": [
+        "new_scope: \"add a blog where I can post new cakes\"",
+        "conflict→decision:deadline: \"we now need the site by 5 January instead\"",
+        "in_scope→item:contact: \"The contact page should show Google Maps directions\""
+      ]
+    },
+    {
+      "case": "S02",
+      "pass": true,
+      "model": "gemini-2.5-flash",
+      "degraded": false,
+      "missedNew": [],
+      "missedConflict": [],
+      "wronglyInScope": [],
+      "unverifiedConfirmed": 0,
+      "inScopeWithoutMatch": 0,
+      "draftMissing": 0,
+      "inScope": "0/0",
+      "clarifies": "0/0",
+      "verifier": {
+        "dropped": 0,
+        "demoted": 0
+      },
+      "asks": [
+        "new_scope: \"we'd like a loyalty points system and gift cards too\"",
+        "conflict→decision:platform: \"could the store run on WooCommerce instead of Shopify?\""
+      ]
+    },
+    {
+      "case": "S03",
+      "pass": true,
+      "model": "gemini-2.5-flash",
+      "degraded": false,
+      "missedNew": [],
+      "missedConflict": [],
+      "wronglyInScope": [],
+      "unverifiedConfirmed": 0,
+      "inScopeWithoutMatch": 0,
+      "draftMissing": 0,
+      "inScope": "0/1",
+      "clarifies": "1/1",
+      "verifier": {
+        "dropped": 0,
+        "demoted": 1
+      },
+      "asks": [
+        "new_scope: \"people should be able to pick a date\" (demoted)",
+        "clarifies→budget: \"Our budget is £600\""
+      ]
+    },
+    {
+      "case": "S04",
+      "pass": true,
+      "model": "gemini-2.5-flash",
+      "degraded": false,
+      "missedNew": [],
+      "missedConflict": [],
+      "wronglyInScope": [],
+      "unverifiedConfirmed": 0,
+      "inScopeWithoutMatch": 0,
+      "draftMissing": 0,
+      "inScope": "0/0",
+      "clarifies": "0/0",
+      "verifier": {
+        "dropped": 0,
+        "demoted": 0
+      },
+      "asks": [
+        "new_scope: \"Please add a pricing table\"",
+        "new_scope: \"a live chat widget\"",
+        "conflict→item:screenshots: \"drop the screenshots, we don't need them anymore\""
+      ]
+    },
+    {
+      "case": "S05",
+      "pass": true,
+      "model": "gemini-2.5-flash",
+      "degraded": false,
+      "missedNew": [],
+      "missedConflict": [],
+      "wronglyInScope": [],
+      "unverifiedConfirmed": 0,
+      "inScopeWithoutMatch": 0,
+      "draftMissing": 0,
+      "inScope": "0/1",
+      "clarifies": "0/0",
+      "verifier": {
+        "dropped": 0,
+        "demoted": 1
+      },
+      "asks": [
+        "new_scope: \"Can the booking also send SMS reminders to patients?\"",
+        "new_scope: \"And we'd like the site in Hindi as well as English.\"",
+        "new_scope: \"The opening hours page should list Sunday hours too.\" (demoted)",
+        "conflict→decision:budget: \"We can increase the budget to 70,000 rupees if needed.\""
+      ]
+    }
+  ]
+}
