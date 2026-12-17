@@ -32,11 +32,23 @@ const all = cohensKappa(
   pairs.flatMap((p) => ids.map((id) => p.a.marks[id]!)),
   pairs.flatMap((p) => ids.map((id) => p.b.marks[id]!)),
 );
+// The evals score "mentioned" as Y or P vs N, so report that binary view too,
+// and which way the disagreements lean (blind label more or less generous).
+const stated = (m: string) => (m === "N" ? "N" : "S");
+const binary = cohensKappa(
+  pairs.flatMap((p) => ids.map((id) => stated(p.a.marks[id]!))),
+  pairs.flatMap((p) => ids.map((id) => stated(p.b.marks[id]!))),
+);
+const rank: Record<string, number> = { N: 0, P: 1, Y: 2 };
+const cells = pairs.flatMap((p) => ids.map((id) => rank[p.b.marks[id]!] - rank[p.a.marks[id]!]));
+const lean = { blindHigher: cells.filter((d) => d > 0).length, blindLower: cells.filter((d) => d < 0).length };
 const f = (x: number | null) => (x === null ? "n/a" : x.toFixed(2));
 for (const d of perDecision) console.log(`${d.id.padEnd(20)} kappa ${f(d.kappa).padStart(5)}  agreement ${(d.observed * 100).toFixed(0)}%  ${d.disagreements.join("; ")}`);
 console.log(`\nOverall (${all.n} cells, Y/P/N): kappa ${f(all.kappa)}, raw agreement ${(all.observed * 100).toFixed(0)}%`);
+console.log(`Stated (Y or P) vs not stated (N): kappa ${f(binary.kappa)}, raw agreement ${(binary.observed * 100).toFixed(0)}%`);
+console.log(`Disagreements: blind label higher ${lean.blindHigher}, lower ${lean.blindLower}`);
 mkdirSync(path.join(root, "eval-results"), { recursive: true });
 writeFileSync(
   path.join(root, "eval-results/label-agreement.json"),
-  JSON.stringify({ note: "One person's blind relabel of tuning 01–10 vs the Round 2 labels (developer + AI). Not two independent labellers.", overall: all, perDecision }, null, 2) + "\n",
+  JSON.stringify({ note: "One person's blind relabel of tuning 01–10 vs the Round 2 labels (developer + AI). Not two independent labellers.", overall: all, stated: binary, lean, perDecision }, null, 2) + "\n",
 );
