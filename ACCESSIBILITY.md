@@ -1,6 +1,6 @@
 # Accessibility: WCAG 2.2 AA checklist
 
-This file records how BriefReady was checked against WCAG 2.2 level AA in Round 3 (17–18 Dec 2026), what each check found, and what was fixed.
+This file records how BriefReady was checked against WCAG 2.2 level AA in Round 3 (17–19 Dec 2026), what each check found, and what was fixed.
 
 ## How it is checked
 
@@ -11,7 +11,7 @@ This file records how BriefReady was checked against WCAG 2.2 level AA in Round 
 | Visible focus | The same file. It presses Tab through the whole review screen (more than 10 stops) and checks that every element looks different when focused. | CI |
 | Contrast | axe's `color-contrast` rule on every screen above, including the highlights, the status badges and the orange-on-black buttons. | CI |
 | Reflow (1.4.10) | `tests-e2e/journeys.spec.ts` checks that there is no sideways scroll on any tab, including the Scope check, at phone width, even with a 600-character unbroken line. | CI |
-| Screen reader | **Not done with NVDA or VoiceOver** (see "Open items"). The semantics it would rely on are checked by axe and listed below. | n/a |
+| Screen reader | **Partial NVDA + Chrome pass on the live site, 19 Dec 2026**: steps 1–6 of [`docs/nvda-checklist.md`](docs/nvda-checklist.md) heard and passed; steps 7–14 not yet run (see "Screen-reader pass" below). The semantics the rest relies on are checked by axe. | Manual, NVDA Speech Viewer log |
 
 ## Criteria
 
@@ -36,9 +36,26 @@ This file records how BriefReady was checked against WCAG 2.2 level AA in Round 
 | 4.1.2 Name, role, value | The theme toggle is a `role="switch"` named "Dark theme" with `aria-checked`. Tabs expose `aria-selected`, the version buttons `aria-pressed`, and the reply toggle `aria-expanded`/`aria-controls`. | axe |
 | 4.1.3 Status messages | Progress ("Checking wording…", "Reading the request and the reply…") and notices use `role="status"`; errors use `role="alert"`. | axe + review |
 
+## Screen-reader pass (NVDA + Chrome, 19 Dec 2026)
+
+K P Chirag Guptha ran the checklist in [`docs/nvda-checklist.md`](docs/nvda-checklist.md) with NVDA ("run temporarily") and Chrome on the live site, and saved NVDA's Speech Viewer log. Quotes below are what NVDA said.
+
+| # | Step | Heard (from the Speech Viewer log) | Result |
+|---|---|---|---|
+| 1 | Load the page | "BriefReady: an honest brief from a vague project request, document", then the main heading "Know exactly what your client said, and what they didn't." and the "main landmark" | Pass |
+| 1b | Theme switch | "Dark theme, switch, on, Switch to the light theme"; Space → "off", Space again → "on" | Pass |
+| 2 | Headings and regions | "Project request, region"; after analysing, "Review: 18 confirmed, 7 unclear, 4 missing, heading, level 2" | Pass |
+| 3 | Text box | "Paste one project request (chat message or email), edit, multi line, 0 / 5,000 characters", then the privacy note and the placeholder | Pass |
+| 4 | Offline checkbox | "Offline (no AI, nothing leaves this browser), check box, not checked" | Pass |
+| 5 | Sample buttons | "One-liner, button", "Bakery website (chat), button", "Fitness app MVP (email), button"; after Bakery the box reads "534 / 5,000 characters" and the bakery text | Pass |
+| 6 | Analyse | "Analyse request, button"; the result heading "Review: 18 confirmed, 7 unclear, 4 missing" is read out. The progress message was not captured in the log | Pass (progress message not heard) |
+| 7–14 | Review rows, tabs, brief fields, Copy, reply loop, scope check, empty-input error | Not run in this session | Not run |
+
+**Observations.** No step was silent or mislabelled. The text box's description (counter plus the privacy note) is read in full each time focus enters it: correct, but long. The saved-review notice ("You have a saved review in this browser from…") is read when the page loads, which is useful. Nothing needed fixing from steps 1–6.
+
 ## Open items
 
-- **Screen-reader pass (NVDA + Chrome, or VoiceOver) not done.** There was no time to do it with a real screen reader in the Round 3 window. The structure it relies on (headings, labels, tab roles, status and alert regions) is checked by axe in CI, but how it actually sounds has not been heard. This is the first accessibility item on the roadmap.
+- **Screen-reader pass only partly done.** Steps 1–6 passed with NVDA (above). Steps 7–14 (review rows, tabs, brief fields, Copy, the reply loop, the scope check and the empty-input error) and a VoiceOver pass were not done in the Round 3 window. Their structure (headings, labels, tab roles, status and alert regions) is checked by axe in CI. Finishing them is the first accessibility item on the roadmap.
 - The original-text panel highlights the quote of the row you hover or focus. Screen readers get the same information from the quote printed in each row, not from the highlight.
 
 There are no known automated AA failures. axe reports 0 violations on every screen, on desktop and phone.

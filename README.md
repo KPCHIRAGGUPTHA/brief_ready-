@@ -399,7 +399,7 @@ Environment variables: `GEMINI_API_KEY` (required for AI) and `GEMINI_MODEL` (op
 
 | When | What | Why |
 |---|---|---|
-| Next | **Screen-reader pass** (NVDA and VoiceOver) and fixes | The one accessibility check not done in Round 3 ([`ACCESSIBILITY.md`](ACCESSIBILITY.md)) |
+| Next | **Finish the screen-reader pass**: NVDA steps 7–14 and VoiceOver | NVDA steps 1–6 passed on 19 Dec; the rest was not run in Round 3 ([`ACCESSIBILITY.md`](ACCESSIBILITY.md)) |
 | Next | **Second independent labeller** for held-out set 2, and a written labelling guide for "partly stated" | The blind relabel agreed only moderately (kappa 0.51), mostly on what counts as a hint |
 | Next | **Freelancer user testing**: people who quote client work, unaided, on the five main journeys | The three Round 3 reviews were from developers ([`FEEDBACK.md`](FEEDBACK.md)) |
 | Next | 3-run evals of the fallback models on the same sets, and a fresh held-out set to re-test the platform rule blind | Reviewer feedback; the platform rule was fixed using held-out set 2's errors |
