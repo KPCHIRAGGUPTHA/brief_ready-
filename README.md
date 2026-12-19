@@ -21,6 +21,11 @@ Language models fill gaps with plausible guesses. A freelancer who quotes from a
 - An item can only be **Confirmed** if it carries a word-for-word quote from the request (or a later client reply), **and code finds that quote in the text**. The model's word is never enough, and a bare "yes" or "ok" confirms nothing.
 - Brief fields are filled **only** from Confirmed items. Everything else says **"To be confirmed"**.
 - If the AI step fails or is slow, you still get a rules-only review, clearly marked, never an empty screen or invented content.
+- A Confirmed **platform** must also name a technology (WordPress, Shopify, React…). "A website and an Android app" says where it runs, not what it is built with, so it stays Unclear.
+
+### What BriefReady does not promise
+
+It is **evidence-grounded, not hallucination-proof**. Code checks that every Confirmed point quotes the client's own words, but a real quote can still be read wrongly: on human labels, about 5% of Confirmed points disagree with the label (see "Measured results"). The model can also miss things, so open-gap recall is 90–97%, not 100%. Labels for vague requests depend on the person labelling them (kappa 0.51). The brief is a draft for you to check, which is why the app says "review before sending".
 
 ## Try it in 30 seconds
 
@@ -258,7 +263,7 @@ Twenty more Freelancer.com requests (K01–K20) were collected in code on 17 Dec
 
 **How to read this:**
 - **The promise held on human labels too:** no Confirmed point without a verified quote, and 95% of Confirmed points match the human label.
-- **Every false confirmation is platform** (5 across the 3 runs): K13 in all three runs and K19 in two. Both say *where* the product runs (K13: "a website and an Android app"; K19: a website for desktop and mobile) but name no technology, and the human rightly labelled platform as not stated. The quote was real, so the verifier let it through: it checks that evidence exists, not that it answers the question. This is a real error, left in the numbers, and the next fix to try on the tuning set (see Roadmap).
+- **Every false confirmation is platform** (5 across the 3 runs): K13 in all three runs and K19 in two. Both say *where* the product runs (K13: "a website and an Android app"; K19: a website for desktop and mobile) but name no technology, and the human rightly labelled platform as not stated. The quote was real, so the verifier let it through: it checks that evidence exists, not that it answers the question. This is a real error, and it stays in these numbers. **Fixed on 19 Dec after reviewer feedback** (`6c94117`): a Confirmed platform must now name a technology. The rule was checked on the tuning set, and both quotes are regression tests. Because the cases came from this set, it no longer tests the platform rule blind, and the numbers above are from before the fix.
 - **Exact agreement is lower than on the Claude-labelled sets (74% vs 80–82%)**, and most of the gap is labelling style, not new errors. The labeller marks hinted-at points as P ("partly stated") more often, for example Definition of done on 20 of 20 requests. BriefReady marks a hint as Unclear or Missing and asks the client. Features shows this most: the labeller says P where BriefReady quotes a concrete feature list as Confirmed.
 - **The rules engine alone over-flags here (gap precision 67%)** for the same reason: it marks P points as missing. That is the cautious side to err on, and no rule was changed in response.
 
@@ -396,7 +401,9 @@ Environment variables: `GEMINI_API_KEY` (required for AI) and `GEMINI_MODEL` (op
 |---|---|---|
 | Next | **Screen-reader pass** (NVDA and VoiceOver) and fixes | The one accessibility check not done in Round 3 ([`ACCESSIBILITY.md`](ACCESSIBILITY.md)) |
 | Next | **Second independent labeller** for held-out set 2, and a written labelling guide for "partly stated" | The blind relabel agreed only moderately (kappa 0.51), mostly on what counts as a hint |
-| Next | Platform needs a named technology: "website" or "Android app" alone should stay Unclear (tune on the tuning set, re-check once on held-out) | All 5 false confirmations on held-out set 2 were this |
+| Next | **Freelancer user testing**: people who quote client work, unaided, on the five main journeys | The three Round 3 reviews were from developers ([`FEEDBACK.md`](FEEDBACK.md)) |
+| Next | 3-run evals of the fallback models on the same sets, and a fresh held-out set to re-test the platform rule blind | Reviewer feedback; the platform rule was fixed using held-out set 2's errors |
+| Soon | **Quotation from the brief**: turn the confirmed scope into a priced quote, and a client approval link for the locked brief | Ranked "very high" business value by the product reviewer |
 | Next | Widen the vague-word list on the tuning set, then measure once on a fresh set | Held-out vague-term recall was 76% |
 | Soon | **Project-type checklists** (mobile app, branding, content) on top of the nine website decisions | Moved here from Round 3 when the scope guard replaced it |
 | Soon | Reply loop from email: forward a client email to get v2 without copy and paste | Removes the last manual step |
