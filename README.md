@@ -345,7 +345,7 @@ Production build: `npm run build && npm start`.
 
 | Command | What it does | Needs a key? |
 |---|---|---|
-| `npm test` | 145 Vitest tests: rules, verifier, questions, brief, model fallback, pipeline fallback, API route, highlights, state, offline mode, the lying-AI test on 39 requests, reply loop, versions and diff, scope verifier, label agreement (kappa) | no |
+| `npm test` | 150 Vitest tests: rules, verifier, questions, brief, model fallback, pipeline fallback, API route, highlights, state, offline mode, the lying-AI test on 39 requests, reply loop, versions and diff, scope verifier, label agreement (kappa), regression tests for every false confirmation found | no |
 | `npm run build && npm run test:e2e` | 38 Playwright tests (19 journeys and checks × desktop and phone) on the production build: core flow, reply → v2 → lock → scope check offline, the sample reply and message buttons, print / Save as PDF, the theme switch, axe in both themes, refresh, bad input, double click, server error and dropped connection, corrupted storage, emoji and very long lines, axe WCAG 2.2 AA on every screen, keyboard only, visible focus. First run: `npx playwright install chromium` (or set `PW_CHANNEL=chrome` to use your installed Chrome) | no |
 | `npm run eval` | Rules engine vs `tests/fixtures/audit.csv` (`-- --set=heldout`, `-- --json`) | no |
 | `npm run check:results` | Fails if any published result in `eval-results/` has a Confirmed point without a verified quote | no |
@@ -412,7 +412,7 @@ Environment variables: `GEMINI_API_KEY` (required for AI) and `GEMINI_MODEL` (op
 
 ## Disclosures
 
-- **AI used to build this:** Claude Code (Anthropic, Claude Opus 5.5) assisted with writing the code, tests and docs, under my direction and review. Round 2 work was done inside the Round 2 window (10–13 Dec 2026), and Round 3 work inside the Round 3 window (from 15 Dec 2026, 23:59 IST). The commit history shows both.
+- **AI used to build this:** Claude Code (Anthropic, Claude Opus 5.5) assisted with writing the code, tests and docs, under my direction and review. Round 2 work was done inside the Round 2 window (10–13 Dec 2026), and Round 3 work inside the Round 3 window (16 Dec 2026, 23:59 IST → 19 Dec 2026, 23:59 IST; the first Round 3 commit is from 17 Dec). The commit history shows both.
 - **AI used in the product:** Google Gemini through the official `@google/genai` SDK: model `gemini-2.5-flash`, with `gemini-3.5-flash` and `gemini-3.5-flash-lite` as rate-limit fallbacks. Each review shows the model that produced it.
 - **Template:** the project started from the standard `create-next-app` scaffold (Next.js 16.5.1).
 - **Background and glass styling:** the interactive grid background (`components/ui/kinetic-grid.tsx`: it bends toward the cursor and ripples on click) is our own canvas code, inspired by 21st.dev's "Kinetic Grid"; none of its code was used. It is purely decorative, hidden from screen readers, and still under reduced-motion settings. An earlier build used 21st.dev's "Beams Background" component; it was replaced and its code removed. The dark glass cards and the light travelling around their borders are our own CSS (`app/globals.css`, `.theme-glass` and `.beam`), inspired by 21st.dev's "Border Beam"; none of its code was used.
