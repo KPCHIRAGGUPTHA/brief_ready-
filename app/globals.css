@@ -176,9 +176,9 @@ html[data-intro="skip"] .intro {
 .intro .intro-byline {
   opacity: 0;
 }
-/* Failsafe: if the script never runs, the overlay still gets out of the way (after the 5 s hold + zoom). */
+/* Failsafe: if the script never runs, the overlay still gets out of the way (after the 3 s hold + zoom). */
 .intro {
-  animation: intro-failsafe 0s linear 10s forwards;
+  animation: intro-failsafe 0s linear 6s forwards;
 }
 @keyframes intro-failsafe {
   to {
