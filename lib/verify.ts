@@ -27,6 +27,8 @@ export const REASON_NOT_FOUND = "Quote not found in request — needs confirmati
 export const REASON_VAGUE_ONLY = "Supported only by vague wording — needs confirmation";
 export const REASON_NO_QUOTE = "No supporting quote in the request";
 export const REASON_AGREEMENT_ONLY = "A bare agreement (\"yes\", \"ok\") doesn't state the fact — needs confirmation";
+export const REASON_NO_TECHNOLOGY =
+  "Says what kind of product or where it runs, but names no technology (for example WordPress, Shopify or React) — needs confirmation";
 export const NOTE_NOT_MENTIONED = "Not mentioned in the request";
 export const NOTE_RULES_HINT = "Keyword rules found a possible mention — check it with the client";
 
@@ -145,6 +147,19 @@ export function isAgreementOnly(quote: string): boolean {
 
 const weakEvidence = (q: string) => (isVagueOnly(q) ? REASON_VAGUE_ONLY : isAgreementOnly(q) ? REASON_AGREEMENT_ONLY : null);
 
+/**
+ * A Confirmed platform must name a technology. "A website and an Android app"
+ * or "works on desktop and mobile" say where the product runs, not what it is
+ * built with (all 5 false confirmations on held-out set 2 were this). The list
+ * is the rules engine's platform lexicon without the device targets
+ * android / ios; on the tuning set it separates the labels exactly.
+ */
+const PLATFORM_TECH =
+  /\b(?:wordpress|woocommerce|shopify|wix|squarespace|webflow|framer|react(?:\s+native)?|next\.?js|nextjs|vue(?:\.js)?|nuxt|angular|svelte|laravel|django|flask|fastapi|node(?:\.?js)?|express\.?js|php|python|flutter|swiftui|kotlin|magento|payload(?:\s+cms)?|strapi|firebase|supabase|mongodb|mysql|postgres(?:ql)?|tailwind|bootstrap|elementor|ruby on rails|rails|asp\.net|\.net|java|typescript|javascript|html5?|css3?|mern stack|mern|headless cms|contentful|sanity)\b/i;
+export const namesTechnology = (q: string) => PLATFORM_TECH.test(q);
+const weakFor = (decision: string | undefined, q: string) =>
+  weakEvidence(q) ?? (decision === "platform" && !namesTechnology(q) ? REASON_NO_TECHNOLOGY : null);
+
 export interface VerifyResult {
   items: Item[];
   decisions: Record<DecisionId, DecisionState>;
@@ -184,7 +199,7 @@ export function verifyReview(
         stats.downgraded++;
         return { ...base, status: "unclear", reason: REASON_NOT_FOUND };
       }
-      const weak = weakEvidence(loc.quote);
+      const weak = weakFor(base.decision, loc.quote);
       if (weak) {
         stats.downgraded++;
         return withQuote({ ...base, status: "unclear", reason: weak });
@@ -214,9 +229,9 @@ export function verifyReview(
     } else if (!loc) {
       if (r.status === "confirmed") stats.downgraded++;
       state = { status: "missing", note: NOTE_NOT_MENTIONED };
-    } else if (r.status === "confirmed" && weakEvidence(loc.quote)) {
+    } else if (r.status === "confirmed" && weakFor(id, loc.quote)) {
       stats.downgraded++;
-      state = { status: "unclear", quote: loc.quote, start: loc.start, end: loc.end, note: weakEvidence(loc.quote)!, ...src(loc) };
+      state = { status: "unclear", quote: loc.quote, start: loc.start, end: loc.end, note: weakFor(id, loc.quote)!, ...src(loc) };
     } else {
       state = { status: r.status, quote: loc.quote, start: loc.start, end: loc.end, note, ...src(loc) };
     }
